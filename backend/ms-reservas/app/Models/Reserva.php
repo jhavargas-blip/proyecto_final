@@ -19,8 +19,6 @@ class Reserva extends Model
 
     protected $casts = [
         'cantidad_personas' => 'integer',
-        'fecha' => 'date',
-        'hora' => 'time',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];

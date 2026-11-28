@@ -5,6 +5,8 @@
 http://localhost/proyecto_final/backend/ms-auth/public
 ```
 
+Las rutas de autenticación protegidas requieren `Authorization: Bearer <token>`. El endpoint `/health` es público.
+
 ## Endpoints
 
 ### Health Check
@@ -120,54 +122,6 @@ Authorization: Bearer {token}
     "rol": "administrador"
   }
 }
-```
-
----
-
-### CRUD Usuarios (Admin)
-
-#### Listar todos
-```http
-GET /usuarios
-Authorization: Bearer {token}
-```
-
-#### Crear usuario
-```http
-POST /usuarios
-Authorization: Bearer {token}
-Content-Type: application/json
-```
-
-```json
-{
-  "nombre": "Nuevo Usuario",
-  "correo": "nuevo@restaurante.com",
-  "usuario": "nuevo",
-  "contrasena": "password123",
-  "rol": "empleado",
-  "estado": "activo"
-}
-```
-
-#### Actualizar usuario
-```http
-PUT /usuarios/{id}
-Authorization: Bearer {token}
-Content-Type: application/json
-```
-
-```json
-{
-  "nombre": "Nombre Actualizado",
-  "rol": "administrador"
-}
-```
-
-#### Eliminar usuario
-```http
-DELETE /usuarios/{id}
-Authorization: Bearer {token}
 ```
 
 ---

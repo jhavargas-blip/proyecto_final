@@ -5,6 +5,8 @@
 http://localhost/proyecto_final/backend/ms-reservas/public
 ```
 
+Las rutas de mesas y reservas requieren `Authorization: Bearer <token>` y validan la sesión con `ms-auth`. `/health` es público. Si la URL interna de autenticación cambia, configura `AUTH_VALIDATE_URL` con la URL completa de `/validate`.
+
 ## Endpoints
 
 ### Health Check
@@ -116,7 +118,7 @@ Authorization: Bearer {token}
 
 ### Buscar reservas
 ```http
-GET /reservas/buscar?fecha=2026-06-10&nombre_cliente=Carlos&estado=confirmada
+GET /reservas/buscar?fecha=2027-06-10&nombre_cliente=Carlos&estado=confirmada
 Authorization: Bearer {token}
 ```
 
@@ -144,7 +146,7 @@ Content-Type: application/json
   "nombre_cliente": "Juan Perez",
   "telefono_cliente": "3001112233",
   "cantidad_personas": 4,
-  "fecha": "2026-06-15",
+  "fecha": "2027-06-15",
   "hora": "20:00:00",
   "mesa_id": 2,
   "observaciones": "Cumpleaños"
@@ -167,7 +169,7 @@ Content-Type: application/json
 
 ```json
 {
-  "fecha": "2026-06-16",
+  "fecha": "2027-06-16",
   "hora": "21:00:00",
   "mesa_id": 3,
   "cantidad_personas": 2,
@@ -208,7 +210,7 @@ Authorization: Bearer {token}
 ### Reservas
 | ID | Cliente | Teléfono | Personas | Fecha | Hora | Mesa | Estado |
 |----|---------|----------|----------|-------|------|------|--------|
-| 1 | Carlos Ramirez | 3001234567 | 4 | 2026-06-10 | 19:00 | MESA-2 | confirmada |
+| 1 | Carlos Ramirez | 3001234567 | 4 | 2027-06-10 | 19:00 | MESA-2 | confirmada |
 
 ---
 
@@ -232,14 +234,14 @@ curl -X POST http://localhost/proyecto_final/backend/ms-reservas/public/mesas \
   -d '{"numero":"MESA-5","capacidad":6}'
 
 # Buscar reservas por fecha
-curl -X GET "http://localhost/proyecto_final/backend/ms-reservas/public/reservas/buscar?fecha=2026-06-10" \
+curl -X GET "http://localhost/proyecto_final/backend/ms-reservas/public/reservas/buscar?fecha=2027-06-10" \
   -H "Authorization: Bearer TU_TOKEN"
 
 # Crear reserva
 curl -X POST http://localhost/proyecto_final/backend/ms-reservas/public/reservas \
   -H "Authorization: Bearer TU_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"nombre_cliente":"Ana Gomez","telefono_cliente":"3009998877","cantidad_personas":2,"fecha":"2026-06-20","hora":"19:30:00","mesa_id":1}'
+  -d '{"nombre_cliente":"Ana Gomez","telefono_cliente":"3009998877","cantidad_personas":2,"fecha":"2027-06-20","hora":"19:30:00","mesa_id":1}'
 
 # Cancelar reserva
 curl -X PATCH http://localhost/proyecto_final/backend/ms-reservas/public/reservas/1/cancelar \

@@ -5,6 +5,8 @@
 http://localhost/proyecto_final/backend/ms-pedidos/public
 ```
 
+Las rutas de pedidos requieren `Authorization: Bearer <token>` y validan la sesión con `ms-auth`. `/health` es público. Si la URL interna de autenticación cambia, configura `AUTH_VALIDATE_URL` con la URL completa de `/validate`.
+
 ## Endpoints
 
 ### Health Check
@@ -35,7 +37,7 @@ Authorization: Bearer {token}
   {
     "id": 1,
     "mesa_id": 1,
-    "fecha": "2026-06-10",
+    "fecha": "2027-06-10",
     "hora": "20:00:00",
     "subtotal": "36000.00",
     "total": "36000.00",
@@ -68,7 +70,7 @@ Authorization: Bearer {token}
 
 ### Buscar pedidos
 ```http
-GET /pedidos/buscar?estado=pendiente&mesa_id=1&fecha=2026-06-10
+GET /pedidos/buscar?estado=pendiente&mesa_id=1&fecha=2027-06-10
 Authorization: Bearer {token}
 ```
 
@@ -93,8 +95,8 @@ Content-Type: application/json
 **Request:**
 ```json
 {
-  "mesa_id": 2,
-  "fecha": "2026-06-15",
+  "mesa_id": 1,
+  "fecha": "2027-06-15",
   "hora": "20:30:00",
   "productos": [
     {
@@ -131,13 +133,11 @@ Content-Type: application/json
 ```json
 {
   "mesa_id": 3,
-  "fecha": "2026-06-16",
-  "hora": "21:00:00",
-  "estado": "en_preparacion"
+  "fecha": "2027-06-16",
+  "hora": "21:00:00"
 }
 ```
 
-**Estados válidos:** `pendiente`, `en_preparacion`, `entregado`, `pagado`, `cancelado`
 *No se puede modificar si está `entregado`, `pagado` o `cancelado`*
 
 ### Cambiar estado del pedido
@@ -149,7 +149,8 @@ Content-Type: application/json
 
 **Estados válidos:**
 - `pendiente` → `en_preparacion` → `entregado` → `pagado`
-- Cualquier estado → `cancelado`
+- Cualquier estado activo → `cancelado`
+- `pagado` y `cancelado` son estados finales
 
 ```json
 {
@@ -221,7 +222,7 @@ Authorization: Bearer {token}
 ### Pedidos
 | ID | Mesa | Fecha | Hora | Subtotal | Total | Estado |
 |----|------|-------|------|----------|-------|--------|
-| 1 | 1 | 2026-06-10 | 20:00 | 36000 | 36000 | pendiente |
+| 1 | 1 | 2027-06-10 | 20:00 | 36000 | 36000 | pendiente |
 
 ### Detalles
 | ID | Pedido | Producto | Nombre | Cantidad | Precio Unit. | Subtotal |
@@ -269,7 +270,7 @@ curl -X POST http://localhost/proyecto_final/backend/ms-pedidos/public/pedidos \
   -H "Authorization: Bearer TU_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "mesa_id": 2,
+    "mesa_id": 1,
     "productos": [
       {"producto_id": 1, "nombre_producto": "Hamburguesa Especial", "cantidad": 2, "precio_unitario": 28000},
       {"producto_id": 3, "nombre_producto": "Cheesecake", "cantidad": 1, "precio_unitario": 12000}

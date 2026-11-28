@@ -6,7 +6,6 @@ use App\Models\Reserva;
 use App\Models\Mesa;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
-use Carbon\Carbon;
 
 class ReservaController
 {
@@ -51,15 +50,14 @@ class ReservaController
             throw new Exception("La cantidad de personas ({$data['cantidad_personas']}) excede la capacidad de la mesa ({$mesa->capacidad})");
         }
         
-        $fechaReserva = Carbon::parse($data['fecha']);
-        if ($fechaReserva->lt(Carbon::today())) {
+        if ($data['fecha'] < date('Y-m-d')) {
             throw new Exception("No se permiten reservas en fechas pasadas");
         }
         
         $conflicto = Reserva::where('mesa_id', $data['mesa_id'])
             ->where('fecha', $data['fecha'])
             ->where('hora', $data['hora'])
-            ->where('estado', '!=', 'cancelada')
+            ->whereNotIn('estado', ['cancelada', 'finalizada'])
             ->exists();
             
         if ($conflicto) {
@@ -77,8 +75,10 @@ class ReservaController
         $reserva->mesa_id = $data['mesa_id'];
         $reserva->save();
         
-        $mesa->estado = 'reservada';
-        $mesa->save();
+        if ($mesa->estado === 'disponible') {
+            $mesa->estado = 'reservada';
+            $mesa->save();
+        }
         
         return $reserva->load('mesa');
     }
@@ -90,14 +90,19 @@ class ReservaController
         if (in_array($reserva->estado, ['finalizada', 'cancelada'])) {
             throw new Exception("No se puede modificar una reserva {$reserva->estado}");
         }
+
+        $estadosValidos = ['pendiente', 'confirmada', 'cancelada', 'finalizada'];
+        if (isset($data['estado']) && !in_array($data['estado'], $estadosValidos, true)) {
+            throw new Exception("Estado inválido. Valores: " . implode(', ', $estadosValidos));
+        }
         
         if (isset($data['fecha'])) {
-            $fechaReserva = Carbon::parse($data['fecha']);
-            if ($fechaReserva->lt(Carbon::today())) {
+            if ($data['fecha'] < date('Y-m-d')) {
                 throw new Exception("No se permiten reservas en fechas pasadas");
             }
         }
         
+        $mesaAnteriorId = (int) $reserva->mesa_id;
         $mesaId = $data['mesa_id'] ?? $reserva->mesa_id;
         $fecha = $data['fecha'] ?? $reserva->fecha;
         $hora = $data['hora'] ?? $reserva->hora;
@@ -106,7 +111,7 @@ class ReservaController
             $conflicto = Reserva::where('mesa_id', $mesaId)
                 ->where('fecha', $fecha)
                 ->where('hora', $hora)
-                ->where('estado', '!=', 'cancelada')
+                ->whereNotIn('estado', ['cancelada', 'finalizada'])
                 ->where('id', '!=', $id)
                 ->exists();
                 
@@ -115,11 +120,11 @@ class ReservaController
             }
         }
         
+        $mesaNueva = Mesa::findOrFail($mesaId);
+        if ($mesaNueva->estado === 'fuera_servicio') {
+            throw new Exception("No se puede asignar una mesa fuera de servicio");
+        }
         if (isset($data['mesa_id']) && $data['mesa_id'] != $reserva->mesa_id) {
-            $mesaNueva = Mesa::findOrFail($data['mesa_id']);
-            if ($mesaNueva->estado === 'fuera_servicio') {
-                throw new Exception("No se puede asignar una mesa fuera de servicio");
-            }
             $cantidad = $data['cantidad_personas'] ?? $reserva->cantidad_personas;
             if ($cantidad > $mesaNueva->capacidad) {
                 throw new Exception("La cantidad de personas excede la capacidad de la mesa");
@@ -140,6 +145,32 @@ class ReservaController
         $reserva->estado = $data['estado'] ?? $reserva->estado;
         $reserva->mesa_id = $data['mesa_id'] ?? $reserva->mesa_id;
         $reserva->save();
+
+        $mesaAnterior = Mesa::find($mesaAnteriorId);
+        if ($mesaAnteriorId != $mesaId && $mesaAnterior && $mesaAnterior->estado === 'reservada') {
+            $otrasReservas = Reserva::where('mesa_id', $mesaAnteriorId)
+                ->whereNotIn('estado', ['cancelada', 'finalizada'])
+                ->exists();
+            if (!$otrasReservas) {
+                $mesaAnterior->estado = 'disponible';
+                $mesaAnterior->save();
+            }
+        }
+
+        if (!in_array($reserva->estado, ['cancelada', 'finalizada'], true)) {
+            if ($mesaNueva->estado === 'disponible') {
+                $mesaNueva->estado = 'reservada';
+                $mesaNueva->save();
+            }
+        } elseif ($mesaNueva->estado === 'reservada') {
+            $otrasReservas = Reserva::where('mesa_id', $mesaId)
+                ->whereNotIn('estado', ['cancelada', 'finalizada'])
+                ->exists();
+            if (!$otrasReservas) {
+                $mesaNueva->estado = 'disponible';
+                $mesaNueva->save();
+            }
+        }
         
         return $reserva->load('mesa');
     }
@@ -159,9 +190,9 @@ class ReservaController
         $reserva->save();
         
         $mesa = Mesa::find($reserva->mesa_id);
-        if ($mesa) {
+        if ($mesa && $mesa->estado === 'reservada') {
             $otrasReservas = Reserva::where('mesa_id', $mesa->id)
-                ->where('estado', '!=', 'cancelada')
+                ->whereNotIn('estado', ['cancelada', 'finalizada'])
                 ->where('id', '!=', $id)
                 ->exists();
             if (!$otrasReservas) {
@@ -176,7 +207,20 @@ class ReservaController
     public function delete(int $id): Reserva
     {
         $reserva = Reserva::findOrFail($id);
+        $mesaId = $reserva->mesa_id;
         $reserva->delete();
+
+        $mesa = Mesa::find($mesaId);
+        if ($mesa && $mesa->estado === 'reservada') {
+            $otrasReservas = Reserva::where('mesa_id', $mesaId)
+                ->whereNotIn('estado', ['cancelada', 'finalizada'])
+                ->exists();
+            if (!$otrasReservas) {
+                $mesa->estado = 'disponible';
+                $mesa->save();
+            }
+        }
+
         return $reserva;
     }
 

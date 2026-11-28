@@ -7,7 +7,7 @@ use App\Models\DetallePedido;
 use App\Models\Mesa;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Capsule\Manager as Capsule;
 
 class PedidoController
 {
@@ -46,12 +46,14 @@ class PedidoController
     {
         $this->validatePedidoData($data);
 
-        return DB::transaction(function () use ($data) {
+        return Capsule::transaction(function () use ($data) {
             $mesa = Mesa::findOrFail($data['mesa_id']);
             
-            if ($mesa->estado === 'disponible') {
-                throw new Exception("No se puede crear pedido para una mesa disponible. Cambie el estado a 'ocupada' o 'reservada'");
+            if (!in_array($mesa->estado, ['ocupada', 'reservada'], true)) {
+                throw new Exception("Solo se pueden crear pedidos para mesas ocupadas o reservadas");
             }
+            $mesa->estado = 'ocupada';
+            $mesa->save();
 
             $pedido = new Pedido();
             $pedido->mesa_id = $data['mesa_id'];
@@ -76,36 +78,39 @@ class PedidoController
 
     public function update(int $id, array $data): Pedido
     {
-        $pedido = Pedido::findOrFail($id);
+        return Capsule::transaction(function () use ($id, $data) {
+            $pedido = Pedido::findOrFail($id);
 
-        if (in_array($pedido->estado, ['entregado', 'pagado', 'cancelado'])) {
-            throw new Exception("No se puede modificar un pedido en estado {$pedido->estado}");
-        }
-
-        if (isset($data['mesa_id']) && $data['mesa_id'] != $pedido->mesa_id) {
-            $mesa = Mesa::findOrFail($data['mesa_id']);
-            if ($mesa->estado === 'disponible') {
-                throw new Exception("No se puede asignar pedido a una mesa disponible");
+            if (in_array($pedido->estado, ['entregado', 'pagado', 'cancelado'], true)) {
+                throw new Exception("No se puede modificar un pedido en estado {$pedido->estado}");
             }
-            $pedido->mesa_id = $data['mesa_id'];
-        }
 
-        if (isset($data['fecha'])) {
-            $pedido->fecha = $data['fecha'];
-        }
-        if (isset($data['hora'])) {
-            $pedido->hora = $data['hora'];
-        }
-        if (isset($data['estado'])) {
-            $estadosValidos = ['pendiente', 'en_preparacion', 'entregado', 'pagado', 'cancelado'];
-            if (!in_array($data['estado'], $estadosValidos)) {
-                throw new Exception("Estado inválido. Valores: " . implode(', ', $estadosValidos));
+            $mesaAnteriorId = (int) $pedido->mesa_id;
+            $mesaCambio = isset($data['mesa_id']) && (int) $data['mesa_id'] !== $mesaAnteriorId;
+            if ($mesaCambio) {
+                $mesaNueva = Mesa::findOrFail($data['mesa_id']);
+                if (!in_array($mesaNueva->estado, ['ocupada', 'reservada'], true)) {
+                    throw new Exception("El pedido solo puede asignarse a una mesa ocupada o reservada");
+                }
+                $pedido->mesa_id = $mesaNueva->id;
+                $mesaNueva->estado = 'ocupada';
+                $mesaNueva->save();
             }
-            $pedido->estado = $data['estado'];
-        }
 
-        $pedido->save();
-        return $pedido->load('detalles');
+            if (isset($data['fecha'])) {
+                $pedido->fecha = $data['fecha'];
+            }
+            if (isset($data['hora'])) {
+                $pedido->hora = $data['hora'];
+            }
+
+            $pedido->save();
+            if ($mesaCambio) {
+                $this->releaseMesaIfNoActiveOrders($mesaAnteriorId);
+            }
+
+            return $pedido->load('detalles');
+        });
     }
 
     public function changeState(int $id, string $estado): Pedido
@@ -117,28 +122,22 @@ class PedidoController
 
         $pedido = Pedido::findOrFail($id);
         
-        if ($pedido->estado === 'cancelado' && $estado !== 'cancelado') {
-            throw new Exception("No se puede cambiar estado de un pedido cancelado");
-        }
-        if ($pedido->estado === 'pagado' && $estado !== 'pagado') {
-            throw new Exception("No se puede cambiar estado de un pedido pagado");
+        $transiciones = [
+            'pendiente' => ['en_preparacion', 'cancelado'],
+            'en_preparacion' => ['entregado', 'cancelado'],
+            'entregado' => ['pagado', 'cancelado'],
+            'pagado' => [],
+            'cancelado' => [],
+        ];
+        if ($pedido->estado !== $estado && !in_array($estado, $transiciones[$pedido->estado] ?? [], true)) {
+            throw new Exception("No se permite cambiar el pedido de {$pedido->estado} a {$estado}");
         }
 
         $pedido->estado = $estado;
         $pedido->save();
-        
-        if ($estado === 'cancelado') {
-            $mesa = Mesa::find($pedido->mesa_id);
-            if ($mesa) {
-                $otrosPedidos = Pedido::where('mesa_id', $mesa->id)
-                    ->where('estado', 'not in', ['cancelado', 'pagado', 'entregado'])
-                    ->where('id', '!=', $id)
-                    ->exists();
-                if (!$otrosPedidos) {
-                    $mesa->estado = 'disponible';
-                    $mesa->save();
-                }
-            }
+
+        if (in_array($estado, ['pagado', 'cancelado'], true)) {
+            $this->releaseMesaIfNoActiveOrders((int) $pedido->mesa_id);
         }
 
         return $pedido->load('detalles');
@@ -158,6 +157,9 @@ class PedidoController
 
         if ($data['cantidad'] < 1) {
             throw new Exception("La cantidad debe ser mayor o igual a 1");
+        }
+        if (!is_numeric($data['precio_unitario']) || $data['precio_unitario'] <= 0) {
+            throw new Exception("El precio unitario debe ser mayor a cero");
         }
 
         $existing = DetallePedido::where('pedido_id', $pedidoId)
@@ -232,9 +234,30 @@ class PedidoController
 
     public function delete(int $id): Pedido
     {
-        $pedido = Pedido::findOrFail($id);
-        $pedido->delete();
-        return $pedido;
+        return Capsule::transaction(function () use ($id) {
+            $pedido = Pedido::findOrFail($id);
+            $mesaId = (int) $pedido->mesa_id;
+            DetallePedido::where('pedido_id', $id)->delete();
+            $pedido->delete();
+            $this->releaseMesaIfNoActiveOrders($mesaId);
+            return $pedido;
+        });
+    }
+
+    private function releaseMesaIfNoActiveOrders(int $mesaId): void
+    {
+        $mesa = Mesa::find($mesaId);
+        if (!$mesa || $mesa->estado !== 'ocupada') {
+            return;
+        }
+
+        $hasActiveOrders = Pedido::where('mesa_id', $mesaId)
+            ->whereNotIn('estado', ['cancelado', 'pagado'])
+            ->exists();
+        if (!$hasActiveOrders) {
+            $mesa->estado = 'disponible';
+            $mesa->save();
+        }
     }
 
     private function recalculate(Pedido $pedido): void

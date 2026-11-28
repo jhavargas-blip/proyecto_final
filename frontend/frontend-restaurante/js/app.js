@@ -160,8 +160,13 @@ class App {
             return;
         }
         
-        window.auth?.renderDashboard?.();
-        window.auth?.renderUserInfo?.();
+        const user = window.auth?.getUser();
+        const navAuth = document.getElementById('nav-auth');
+        const userInfo = document.getElementById('user-info');
+        if (user && userInfo && navAuth) {
+            userInfo.textContent = `${user.nombre} (${user.rol})`;
+            navAuth.style.display = 'flex';
+        }
         
         const hash = window.location.hash.slice(1) || 'dashboard';
         this.navigate(hash);
@@ -202,7 +207,7 @@ class App {
 
         // Initialize module
         const modules = {
-            dashboard: () => {},
+            dashboard: () => this.loadDashboardStats(),
             mesas: () => window.mesasModule?.load(),
             reservas: () => window.reservasModule?.load(),
             categorias: () => window.categoriasModule?.load(),
@@ -212,6 +217,35 @@ class App {
 
         if (modules[route]) {
             modules[route]();
+        }
+    }
+
+    async loadDashboardStats() {
+        try {
+            const [mesas, reservas, productos, pedidos] = await Promise.all([
+                api.getMesas(),
+                api.getReservas(),
+                api.getProductos(),
+                api.getPedidos()
+            ]);
+            const today = new Date();
+            const todayString = [
+                today.getFullYear(),
+                String(today.getMonth() + 1).padStart(2, '0'),
+                String(today.getDate()).padStart(2, '0')
+            ].join('-');
+            const reservasHoy = reservas.filter(reserva => reserva.fecha === todayString);
+
+            document.getElementById('stat-mesas').textContent = mesas.length;
+            document.getElementById('stat-mesas-disp').textContent = mesas.filter(mesa => mesa.estado === 'disponible').length;
+            document.getElementById('stat-reservas-pend').textContent = reservasHoy.filter(reserva => reserva.estado === 'pendiente').length;
+            document.getElementById('stat-reservas-conf').textContent = reservasHoy.filter(reserva => reserva.estado === 'confirmada').length;
+            document.getElementById('stat-productos').textContent = productos.length;
+            document.getElementById('stat-productos-disp').textContent = productos.filter(producto => producto.disponible).length;
+            document.getElementById('stat-pedidos-pend').textContent = pedidos.filter(pedido => pedido.estado === 'pendiente').length;
+            document.getElementById('stat-pedidos-prep').textContent = pedidos.filter(pedido => pedido.estado === 'en_preparacion').length;
+        } catch (error) {
+            UI.showError('No se pudieron cargar los datos del panel: ' + error.message);
         }
     }
 }

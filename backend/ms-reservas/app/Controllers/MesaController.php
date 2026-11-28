@@ -20,6 +20,9 @@ class MesaController
 
     public function create(array $data): Mesa
     {
+        if (!isset($data['numero']) || !is_string($data['numero']) || trim($data['numero']) === '') {
+            throw new Exception("El número de mesa es requerido");
+        }
         if (Mesa::where('numero', $data['numero'])->exists()) {
             throw new Exception("La mesa con número {$data['numero']} ya existe");
         }
@@ -83,6 +86,9 @@ class MesaController
     public function delete(int $id): Mesa
     {
         $mesa = Mesa::findOrFail($id);
+        if ($mesa->reservas()->exists()) {
+            throw new Exception("No se puede eliminar una mesa que tiene reservas asociadas");
+        }
         $mesa->delete();
         return $mesa;
     }

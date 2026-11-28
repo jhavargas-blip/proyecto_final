@@ -44,7 +44,7 @@ class PedidosModule {
             { key: 'total', label: 'Total', render: (r) => `<span class="currency">${UI.formatCurrency(r.total)}</span>` },
             { key: 'estado', label: 'Estado', render: (r) => UI.getEstadoBadge(r.estado) },
             { key: 'detalles', label: 'Productos', render: (r) => 
-                r.detalles?.map(d => `${d.nombre_producto} ×${d.cantidad}`).join(', ') || '—' }
+                r.detalles?.map(d => `${this.escapeHtml(d.nombre_producto)} ×${this.escapeHtml(d.cantidad)}`).join(', ') || '—' }
         ];
 
         const actions = [
@@ -69,7 +69,7 @@ class PedidosModule {
                 </select>
                 <select id="search-mesa" title="Filtrar por mesa">
                     <option value="">Todas las mesas</option>
-                    ${this.mesas.map(m => `<option value="${m.id}">${m.numero}</option>`).join('')}
+                    ${this.mesas.map(m => `<option value="${this.escapeHtml(m.id)}">${this.escapeHtml(m.numero)}</option>`).join('')}
                 </select>
                 <input type="date" id="search-fecha" placeholder="Fecha" title="Filtrar por fecha">
                 <button class="btn btn-primary" id="btn-search">🔍 Buscar</button>
@@ -121,6 +121,7 @@ class PedidosModule {
     }
 
     openProductosModal(pedidoData) {
+        const mesasOcupadas = this.mesas.filter(m => m.estado !== 'disponible');
         const productosDisponibles = this.productos.filter(p => p.disponible);
 
         const content = `
@@ -130,7 +131,7 @@ class PedidosModule {
                         <label>Mesa *</label>
                         <select id="builder-mesa_id" required>
                             <option value="">Seleccionar mesa</option>
-                            ${mesasOcupadas.map(m => `<option value="${m.id}" ${m.id == pedidoData.mesa_id ? 'selected' : ''}>${m.numero} (${m.estado})</option>`).join('')}
+                            ${mesasOcupadas.map(m => `<option value="${this.escapeHtml(m.id)}" ${m.id == pedidoData.mesa_id ? 'selected' : ''}>${this.escapeHtml(m.numero)} (${this.escapeHtml(m.estado)})</option>`).join('')}
                         </select>
                     </div>
                     <div class="form-group">
@@ -151,7 +152,7 @@ class PedidosModule {
                     <select id="add-producto-select" style="flex: 1;">
                         <option value="">Seleccionar producto</option>
                         ${productosDisponibles.map(p => 
-                            `<option value="${p.id}" data-precio="${p.precio}" data-nombre="${this.escapeHtml(p.nombre)}">${this.escapeHtml(p.nombre)} - ${UI.formatCurrency(p.precio)}</option>`
+                                `<option value="${this.escapeHtml(p.id)}" data-precio="${this.escapeHtml(p.precio)}" data-nombre="${this.escapeHtml(p.nombre)}">${this.escapeHtml(p.nombre)} - ${UI.formatCurrency(p.precio)}</option>`
                         ).join('')}
                     </select>
                     <input type="number" id="add-cantidad" value="1" min="1" max="99" style="width: 80px;" title="Cantidad">
@@ -293,7 +294,7 @@ class PedidosModule {
                     <div class="form-group">
                         <label>Mesa *</label>
                         <select id="edit-mesa_id" required>
-                            ${mesasOcupadas.map(m => `<option value="${m.id}" ${m.id == pedido.mesa_id ? 'selected' : ''}>${m.numero} (${m.estado})</option>`).join('')}
+                            ${mesasOcupadas.map(m => `<option value="${this.escapeHtml(m.id)}" ${m.id == pedido.mesa_id ? 'selected' : ''}>${this.escapeHtml(m.numero)} (${this.escapeHtml(m.estado)})</option>`).join('')}
                         </select>
                     </div>
                     <div class="form-group">
@@ -303,12 +304,6 @@ class PedidosModule {
                     <div class="form-group">
                         <label>Hora *</label>
                         <input type="time" id="edit-hora" required value="${UI.formatTime(pedido.hora)}">
-                    </div>
-                    <div class="form-group">
-                        <label>Estado *</label>
-                        <select id="edit-estado" required>
-                            ${this.estados.map(e => `<option value="${e}" ${e === pedido.estado ? 'selected' : ''}>${e.charAt(0).toUpperCase() + e.slice(1).replace('_', ' ')}</option>`).join('')}
-                        </select>
                     </div>
                 </div>
                 
@@ -322,7 +317,7 @@ class PedidosModule {
                     <select id="edit-add-producto-select" style="flex: 1;">
                         <option value="">Agregar producto</option>
                         ${productosDisponibles.map(p => 
-                            `<option value="${p.id}" data-precio="${p.precio}" data-nombre="${this.escapeHtml(p.nombre)}">${this.escapeHtml(p.nombre)} - ${UI.formatCurrency(p.precio)}</option>`
+                            `<option value="${this.escapeHtml(p.id)}" data-precio="${this.escapeHtml(p.precio)}" data-nombre="${this.escapeHtml(p.nombre)}">${this.escapeHtml(p.nombre)} - ${UI.formatCurrency(p.precio)}</option>`
                         ).join('')}
                     </select>
                     <input type="number" id="edit-add-cantidad" value="1" min="1" max="99" style="width: 80px;">
@@ -346,8 +341,7 @@ class PedidosModule {
             const data = {
                 mesa_id: parseInt(document.getElementById('edit-mesa_id').value),
                 fecha: document.getElementById('edit-fecha').value,
-                hora: document.getElementById('edit-hora').value,
-                estado: document.getElementById('edit-estado').value
+                hora: document.getElementById('edit-hora').value
             };
 
             try {
@@ -369,18 +363,26 @@ class PedidosModule {
             }
             this.updateEditTotals();
 
-            document.getElementById('edit-btn-add-producto').onclick = () => {
+            document.getElementById('edit-btn-add-producto').onclick = async () => {
                 const select = document.getElementById('edit-add-producto-select');
                 const option = select.options[select.selectedIndex];
                 if (!option.value) return;
-                this.addEditDetalle(
-                    option.value, 
-                    option.dataset.nombre, 
-                    parseFloat(option.dataset.precio), 
-                    parseInt(document.getElementById('edit-add-cantidad').value)
-                );
-                this.updateEditTotals();
-                document.getElementById('edit-add-cantidad').value = 1;
+                try {
+                    await api.addProductoToPedido(id, {
+                        producto_id: parseInt(option.value),
+                        nombre_producto: option.dataset.nombre,
+                        precio_unitario: parseFloat(option.dataset.precio),
+                        cantidad: parseInt(document.getElementById('edit-add-cantidad').value)
+                    });
+                    const updatedPedido = await api.getPedido(id);
+                    const detallesContainer = document.getElementById('edit-detalles-list');
+                    detallesContainer.innerHTML = '';
+                    updatedPedido.detalles.forEach(detalle => this.renderEditDetalle(detalle));
+                    this.updateEditTotals();
+                    document.getElementById('edit-add-cantidad').value = 1;
+                } catch (e) {
+                    UI.showError(e.message);
+                }
             };
         }, 100);
     }
@@ -410,6 +412,7 @@ class PedidosModule {
         
         try {
             await api.updatePedidoDetalle(pedidoId, detalleId, { cantidad });
+            this.updateEditTotals();
             UI.showSuccess('Cantidad actualizada');
         } catch (e) {
             UI.showError(e.message);
@@ -419,8 +422,9 @@ class PedidosModule {
     async removeDetalle(pedidoId, detalleId) {
         try {
             await api.removeProductoFromPedido(pedidoId, detalleId);
+            document.querySelector(`#edit-detalles-list [data-detalle-id="${detalleId}"]`)?.remove();
+            this.updateEditTotals();
             UI.showSuccess('Producto eliminado del pedido');
-            this.load();
         } catch (e) {
             UI.showError(e.message);
         }
@@ -506,7 +510,7 @@ class PedidosModule {
     }
 
     escapeHtml(text) {
-        return String(text).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
+        return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
     }
 }
 

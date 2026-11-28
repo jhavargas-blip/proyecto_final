@@ -18,8 +18,6 @@ class Pedido extends Model
 
     protected $casts = [
         'mesa_id' => 'integer',
-        'fecha' => 'date',
-        'hora' => 'time',
         'subtotal' => 'decimal:2',
         'total' => 'decimal:2',
         'created_at' => 'datetime',

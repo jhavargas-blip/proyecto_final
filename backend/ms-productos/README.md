@@ -5,6 +5,8 @@
 http://localhost/proyecto_final/backend/ms-productos/public
 ```
 
+Las rutas de categorías y productos requieren `Authorization: Bearer <token>` y validan la sesión con `ms-auth`. `/health` es público. Si la URL interna de autenticación cambia, configura `AUTH_VALIDATE_URL` con la URL completa de `/validate`.
+
 ## Endpoints
 
 ### Health Check

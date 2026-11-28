@@ -21,7 +21,7 @@ class CategoriasModule {
         const columns = [
             { key: 'id', label: 'ID', render: (r) => `#${r.id}` },
             { key: 'nombre', label: 'Nombre', render: (r) => `<strong>${this.escapeHtml(r.nombre)}</strong>` },
-            { key: 'descripcion', label: 'Descripción', render: (r) => r.descripcion || '<span class="text-muted">—</span>' },
+            { key: 'descripcion', label: 'Descripción', render: (r) => r.descripcion ? this.escapeHtml(r.descripcion) : '<span class="text-muted">—</span>' },
             { key: 'productos_count', label: 'Productos', render: (r) => r.productos_count !== undefined ? r.productos_count : '—' }
         ];
 
@@ -88,7 +88,7 @@ class CategoriasModule {
     }
 
     escapeHtml(text) {
-        return String(text).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
+        return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
     }
 }
 

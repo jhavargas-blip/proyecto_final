@@ -84,8 +84,14 @@ class UI {
         overlay.querySelector('.modal-close').onclick = close;
         overlay.querySelector('.modal-cancel').onclick = close;
         overlay.querySelector('.modal-confirm').onclick = () => {
-            if (onConfirm) onConfirm();
-            close();
+            const result = onConfirm && onConfirm();
+            if (result && typeof result.then === 'function') {
+                result.then(shouldClose => {
+                    if (shouldClose !== false) close();
+                });
+            } else if (result !== false) {
+                close();
+            }
         };
         overlay.onclick = (e) => { if (e.target === overlay) close(); };
 
@@ -164,11 +170,11 @@ class UI {
 
         const tbody = data.map(row => {
             const cells = columns.map(c => {
-                let value = c.render ? c.render(row) : row[c.key];
-                return `<td>${value !== null && value !== undefined ? this.escapeHtml(value) : '<span class="text-muted">—</span>'}</td>`;
+                const value = c.render ? c.render(row) : this.escapeHtml(row[c.key]);
+                return `<td>${value !== null && value !== undefined ? value : '<span class="text-muted">—</span>'}</td>`;
             }).join('');
             const actionCells = actions.map(a => 
-                `<td><button class="btn btn-sm ${a.class || 'btn-secondary'}" data-id="${row.id}" data-action="${a.action}" title="${a.label}">${a.label}</button></td>`
+                `<td><button class="btn btn-sm ${this.escapeHtml(a.class || 'btn-secondary')}" data-id="${this.escapeHtml(row.id)}" data-action="${this.escapeHtml(a.action)}" title="${this.escapeHtml(a.label)}">${this.escapeHtml(a.label)}</button></td>`
             ).join('');
             return `<tr>${cells}${actionCells}</tr>`;
         }).join('');
@@ -295,10 +301,10 @@ class UI {
     static escapeHtml(text) {
         if (text === null || text === undefined) return '';
         return String(text)
-            .replace(/&/g, '&')
-            .replace(/</g, '<')
-            .replace(/>/g, '>')
-            .replace(/"/g, '"')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
             .replace(/'/g, '&#039;');
     }
 

@@ -40,7 +40,7 @@ class ReservasModule {
             { key: 'cantidad_personas', label: 'Personas', render: (r) => `${r.cantidad_personas} 👥` },
             { key: 'fecha', label: 'Fecha', render: (r) => UI.formatDate(r.fecha) },
             { key: 'hora', label: 'Hora', render: (r) => UI.formatTime(r.hora) },
-            { key: 'mesa', label: 'Mesa', render: (r) => r.mesa ? `<strong>${r.mesa.numero}</strong> (${r.mesa.capacidad} pers.)` : '—' },
+            { key: 'mesa', label: 'Mesa', render: (r) => r.mesa ? `<strong>${this.escapeHtml(r.mesa.numero)}</strong> (${this.escapeHtml(r.mesa.capacidad)} pers.)` : '—' },
             { key: 'estado', label: 'Estado', render: (r) => UI.getEstadoBadge(r.estado) },
             { key: 'created_at', label: 'Registrada', render: (r) => UI.formatRelativeTime(r.created_at) }
         ];
@@ -201,7 +201,7 @@ class ReservasModule {
     }
 
     escapeHtml(text) {
-        return String(text).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
+        return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
     }
 }
 
