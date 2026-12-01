@@ -112,6 +112,12 @@ class App {
             document.getElementById(id)?.addEventListener('click', handler);
         });
 
+        // Refresh dashboard button
+        document.getElementById('btn-refresh-dashboard')?.addEventListener('click', () => {
+            window.dashboardStats?.load();
+            UI.showInfo('Actualizando dashboard...');
+        });
+
         // Logout
         document.getElementById('btn-logout')?.addEventListener('click', () => window.auth?.logout());
 
@@ -207,7 +213,7 @@ class App {
 
         // Initialize module
         const modules = {
-            dashboard: () => this.loadDashboardStats(),
+            dashboard: () => window.dashboardStats?.load(),
             mesas: () => window.mesasModule?.load(),
             reservas: () => window.reservasModule?.load(),
             categorias: () => window.categoriasModule?.load(),
@@ -220,35 +226,7 @@ class App {
         }
     }
 
-    async loadDashboardStats() {
-        try {
-            const [mesas, reservas, productos, pedidos] = await Promise.all([
-                api.getMesas(),
-                api.getReservas(),
-                api.getProductos(),
-                api.getPedidos()
-            ]);
-            const today = new Date();
-            const todayString = [
-                today.getFullYear(),
-                String(today.getMonth() + 1).padStart(2, '0'),
-                String(today.getDate()).padStart(2, '0')
-            ].join('-');
-            const reservasHoy = reservas.filter(reserva => reserva.fecha === todayString);
-
-            document.getElementById('stat-mesas').textContent = mesas.length;
-            document.getElementById('stat-mesas-disp').textContent = mesas.filter(mesa => mesa.estado === 'disponible').length;
-            document.getElementById('stat-reservas-pend').textContent = reservasHoy.filter(reserva => reserva.estado === 'pendiente').length;
-            document.getElementById('stat-reservas-conf').textContent = reservasHoy.filter(reserva => reserva.estado === 'confirmada').length;
-            document.getElementById('stat-productos').textContent = productos.length;
-            document.getElementById('stat-productos-disp').textContent = productos.filter(producto => producto.disponible).length;
-            document.getElementById('stat-pedidos-pend').textContent = pedidos.filter(pedido => pedido.estado === 'pendiente').length;
-            document.getElementById('stat-pedidos-prep').textContent = pedidos.filter(pedido => pedido.estado === 'en_preparacion').length;
-        } catch (error) {
-            UI.showError('No se pudieron cargar los datos del panel: ' + error.message);
-        }
     }
-}
 
 // Initialize on DOM ready
 document.addEventListener('DOMContentLoaded', () => {
