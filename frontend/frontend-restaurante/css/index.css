@@ -306,6 +306,36 @@ header .subtitle {
     background: rgba(16, 185, 129, 0.1);
 }
 
+/* Password field with toggle button */
+.form-group .input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.form-group .input-wrapper input {
+    width: 100%;
+    padding-right: 50px; /* Space for toggle button */
+}
+
+.form-group .input-wrapper .toggle-password {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+/* Adjust input padding when using input-wrapper */
+.form-group .input-wrapper input {
+    padding: 16px 50px 16px 50px;
+}
+
+/* When input has icon on left AND toggle on right */
+.form-group:has(.input-icon) .input-wrapper input {
+    padding-left: 50px;
+    padding-right: 50px;
+}
+
 .btn {
     display: inline-flex;
     align-items: center;
