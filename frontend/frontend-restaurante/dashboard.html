@@ -23,9 +23,9 @@
                 <li><a href="#" data-route="dashboard" class="active"><span class="nav-icon">📊</span> Dashboard</a></li>
                 <li><a href="#" data-route="mesas"><span class="nav-icon">🪑</span> Mesas</a></li>
                 <li><a href="#" data-route="reservas"><span class="nav-icon">📅</span> Reservas</a></li>
-                <li><a href="#" data-route="categorias"><span class="nav-icon">📂</span> Categorías</a></li>
-                <li><a href="#" data-route="productos"><span class="nav-icon">🍽️</span> Productos</a></li>
                 <li><a href="#" data-route="pedidos"><span class="nav-icon">🧾</span> Pedidos</a></li>
+                <li><a href="#" data-route="productos"><span class="nav-icon">🍽️</span> Productos</a></li>
+                <li><a href="#" data-route="categorias"><span class="nav-icon">📂</span> Categorías</a></li>
             </ul>
         </aside>
 
@@ -130,15 +130,16 @@
                 </div>
             </section>
 
-            <!-- Categorías View -->
-            <section id="view-categorias" class="view">
+            <!-- Pedidos View -->
+            <section id="view-pedidos" class="view">
                 <div class="view-header">
-                    <h2>Gestión de Categorías</h2>
-                    <button id="btn-create-categoria" class="btn btn-primary">+ Nueva Categoría</button>
+                    <h2>Gestión de Pedidos</h2>
+                    <button id="btn-create-pedido" class="btn btn-primary">+ Nuevo Pedido</button>
                 </div>
+                <div id="pedidos-search"></div>
                 <div class="data-table-container">
-                    <table class="data-table" id="categorias-table">
-                        <thead><tr><th>Nombre</th><th>Descripción</th><th>Productos</th><th>Acciones</th></tr></thead>
+                    <table class="data-table" id="pedidos-table">
+                        <thead><tr><th>ID</th><th>Mesa</th><th>Fecha</th><th>Hora</th><th>Total</th><th>Estado</th><th>Productos</th><th>Acciones</th></tr></thead>
                         <tbody></tbody>
                     </table>
                 </div>
@@ -159,16 +160,15 @@
                 </div>
             </section>
 
-            <!-- Pedidos View -->
-            <section id="view-pedidos" class="view">
+            <!-- Categorías View -->
+            <section id="view-categorias" class="view">
                 <div class="view-header">
-                    <h2>Gestión de Pedidos</h2>
-                    <button id="btn-create-pedido" class="btn btn-primary">+ Nuevo Pedido</button>
+                    <h2>Gestión de Categorías</h2>
+                    <button id="btn-create-categoria" class="btn btn-primary">+ Nueva Categoría</button>
                 </div>
-                <div id="pedidos-search"></div>
                 <div class="data-table-container">
-                    <table class="data-table" id="pedidos-table">
-                        <thead><tr><th>ID</th><th>Mesa</th><th>Fecha</th><th>Hora</th><th>Total</th><th>Estado</th><th>Productos</th><th>Acciones</th></tr></thead>
+                    <table class="data-table" id="categorias-table">
+                        <thead><tr><th>Nombre</th><th>Descripción</th><th>Productos</th><th>Acciones</th></tr></thead>
                         <tbody></tbody>
                     </table>
                 </div>
