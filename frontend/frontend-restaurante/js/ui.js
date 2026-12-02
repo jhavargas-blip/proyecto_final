@@ -213,10 +213,16 @@ class UI {
     }
 
     // ========== FORMATTING ==========
+    static parseDate(dateStr) {
+        const normalized = dateStr.replace(/(\.\d{3})\d+(?=Z|[+-]\d{2}:\d{2}$|$)/, '$1');
+        return new Date(normalized.length === 10 ? `${normalized}T00:00:00` : normalized);
+    }
+
     static formatDate(dateStr) {
         if (!dateStr) return '—';
         try {
-            const d = new Date(dateStr + 'T00:00:00');
+            const d = this.parseDate(dateStr);
+            if (Number.isNaN(d.getTime())) return dateStr;
             return d.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
         } catch { return dateStr; }
     }
@@ -318,7 +324,8 @@ class UI {
 
     static formatRelativeTime(dateStr) {
         if (!dateStr) return '—';
-        const date = new Date(dateStr);
+        const date = this.parseDate(dateStr);
+        if (Number.isNaN(date.getTime())) return dateStr;
         const now = new Date();
         const diff = now - date;
         
