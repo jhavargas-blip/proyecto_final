@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title Instalador Restaurante XYZ - Instalacion Completa
+title Instalador Yad - Instalacion Completa
 echo ============================================================
 echo   INSTALADOR COMPLETO - RESTAURANTE XYZ
 echo   Instala dependencias + Base de Datos + Configuracion

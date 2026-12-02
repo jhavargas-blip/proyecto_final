@@ -1,4 +1,4 @@
-# Restaurante XYZ - Sistema Web de Reservas y Pedidos
+# Yad - Sistema Web de Reservas y Pedidos
 
 ## Arquitectura
 ```
