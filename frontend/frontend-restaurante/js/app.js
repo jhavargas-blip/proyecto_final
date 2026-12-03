@@ -170,7 +170,8 @@ class App {
         const navAuth = document.getElementById('nav-auth');
         const userInfo = document.getElementById('user-info');
         if (user && userInfo && navAuth) {
-            userInfo.textContent = `${user.nombre} (${user.rol})`;
+            const nombre = user.nombre.length > 20 ? user.nombre.substring(0, 18) + '...' : user.nombre;
+            userInfo.textContent = `${nombre} (${user.rol})`;
             navAuth.style.display = 'flex';
         }
         

@@ -132,16 +132,20 @@ header h1 span {
 
 #user-info {
     background: var(--light);
-    padding: 10px 16px;
-    border-radius: 24px;
-    font-size: 0.85rem;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
     color: var(--dark);
     font-weight: 600;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     border: 1px solid var(--border);
     transition: var(--transition-fast);
+    white-space: nowrap;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 #user-info:hover {
