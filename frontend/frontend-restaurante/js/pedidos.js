@@ -145,7 +145,7 @@ class PedidosModule {
                 </div>
                 
                 <hr style="margin: 16px 0;">
-                <h4 style="margin-bottom: 12px;">🍽️ Productos del Pedido</h4>
+                <h4 style="margin-bottom: 12px;">Productos del Pedido</h4>
                 <div id="pedido-detalles-list" class="pedido-detalles"></div>
                 
                 <div class="producto-selector">
@@ -156,7 +156,7 @@ class PedidosModule {
                         ).join('')}
                     </select>
                     <input type="number" id="add-cantidad" value="1" min="1" max="99" style="width: 80px;" title="Cantidad">
-                    <button class="btn btn-primary btn-sm" id="btn-add-producto">➕ Agregar</button>
+                    <button class="btn btn-primary btn-sm" id="btn-add-producto">Agregar</button>
                 </div>
                 
                 <div class="pedido-totales" style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #e1e8ed; text-align: right;">
@@ -309,7 +309,7 @@ class PedidosModule {
                 
                 <hr style="margin: 16px 0;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                    <h4 style="margin: 0;">🍽️ Productos del Pedido</h4>
+                    <h4 style="margin: 0;">Productos del Pedido</h4>
                 </div>
                 <div id="edit-detalles-list" class="pedido-detalles"></div>
                 
@@ -321,7 +321,7 @@ class PedidosModule {
                         ).join('')}
                     </select>
                     <input type="number" id="edit-add-cantidad" value="1" min="1" max="99" style="width: 80px;">
-                    <button class="btn btn-primary btn-sm" id="edit-btn-add-producto">➕ Agregar</button>
+                    <button class="btn btn-primary btn-sm" id="edit-btn-add-producto">Agregar</button>
                 </div>
                 
                 <div class="pedido-totales" style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #e1e8ed; text-align: right;">
