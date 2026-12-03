@@ -2,7 +2,7 @@
 
 ## Base URL
 ```
-http://localhost/proyecto_final/backend/ms-reservas/public
+http://localhost:8002
 ```
 
 Las rutas de mesas y reservas requieren `Authorization: Bearer <token>` y validan la sesión con `ms-auth`. `/health` es público. Si la URL interna de autenticación cambia, configura `AUTH_VALIDATE_URL` con la URL completa de `/validate`.
@@ -224,26 +224,26 @@ Authorization: Bearer {token}
 
 ```bash
 # Listar mesas
-curl -X GET http://localhost/proyecto_final/backend/ms-reservas/public/mesas \
+curl -X GET http://localhost:8002/mesas \
   -H "Authorization: Bearer TU_TOKEN"
 
 # Crear mesa
-curl -X POST http://localhost/proyecto_final/backend/ms-reservas/public/mesas \
+curl -X POST http://localhost:8002/mesas \
   -H "Authorization: Bearer TU_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"numero":"MESA-5","capacidad":6}'
 
 # Buscar reservas por fecha
-curl -X GET "http://localhost/proyecto_final/backend/ms-reservas/public/reservas/buscar?fecha=2027-06-10" \
+curl -X GET "http://localhost:8002/reservas/buscar?fecha=2027-06-10" \
   -H "Authorization: Bearer TU_TOKEN"
 
 # Crear reserva
-curl -X POST http://localhost/proyecto_final/backend/ms-reservas/public/reservas \
+curl -X POST http://localhost:8002/reservas \
   -H "Authorization: Bearer TU_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"nombre_cliente":"Ana Gomez","telefono_cliente":"3009998877","cantidad_personas":2,"fecha":"2027-06-20","hora":"19:30:00","mesa_id":1}'
 
 # Cancelar reserva
-curl -X PATCH http://localhost/proyecto_final/backend/ms-reservas/public/reservas/1/cancelar \
+curl -X PATCH http://localhost:8002/reservas/1/cancelar \
   -H "Authorization: Bearer TU_TOKEN"
 ```

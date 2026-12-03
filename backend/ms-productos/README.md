@@ -2,7 +2,7 @@
 
 ## Base URL
 ```
-http://localhost/proyecto_final/backend/ms-productos/public
+http://localhost:8003
 ```
 
 Las rutas de categorías y productos requieren `Authorization: Bearer <token>` y validan la sesión con `ms-auth`. `/health` es público. Si la URL interna de autenticación cambia, configura `AUTH_VALIDATE_URL` con la URL completa de `/validate`.
@@ -215,31 +215,31 @@ Authorization: Bearer {token}
 
 ```bash
 # Listar categorías
-curl -X GET http://localhost/proyecto_final/backend/ms-productos/public/categorias \
+curl -X GET http://localhost:8003/categorias \
   -H "Authorization: Bearer TU_TOKEN"
 
 # Crear categoría
-curl -X POST http://localhost/proyecto_final/backend/ms-productos/public/categorias \
+curl -X POST http://localhost:8003/categorias \
   -H "Authorization: Bearer TU_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"nombre":"Vinos","descripcion":"Vinos tintos, blancos y rosados"}'
 
 # Listar productos
-curl -X GET http://localhost/proyecto_final/backend/ms-productos/public/productos \
+curl -X GET http://localhost:8003/productos \
   -H "Authorization: Bearer TU_TOKEN"
 
 # Buscar productos disponibles de "Platos fuertes"
-curl -X GET "http://localhost/proyecto_final/backend/ms-productos/public/productos/buscar?categoria_id=3&disponible=true" \
+curl -X GET "http://localhost:8003/productos/buscar?categoria_id=3&disponible=true" \
   -H "Authorization: Bearer TU_TOKEN"
 
 # Crear producto
-curl -X POST http://localhost/proyecto_final/backend/ms-productos/public/productos \
+curl -X POST http://localhost:8003/productos \
   -H "Authorization: Bearer TU_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"nombre":"Pasta Carbonara","descripcion":"Pasta con salsa cremosa, panceta y parmesano","precio":32000,"categoria_id":3,"disponible":true}'
 
 # Actualizar precio
-curl -X PUT http://localhost/proyecto_final/backend/ms-productos/public/productos/1 \
+curl -X PUT http://localhost:8003/productos/1 \
   -H "Authorization: Bearer TU_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"precio":30000}'

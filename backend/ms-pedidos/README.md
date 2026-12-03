@@ -2,7 +2,7 @@
 
 ## Base URL
 ```
-http://localhost/proyecto_final/backend/ms-pedidos/public
+http://localhost:8004
 ```
 
 Las rutas de pedidos requieren `Authorization: Bearer <token>` y validan la sesión con `ms-auth`. `/health` es público. Si la URL interna de autenticación cambia, configura `AUTH_VALIDATE_URL` con la URL completa de `/validate`.
@@ -258,15 +258,15 @@ PENDIENTE
 
 ```bash
 # Listar pedidos
-curl -X GET http://localhost/proyecto_final/backend/ms-pedidos/public/pedidos \
+curl -X GET http://localhost:8004/pedidos \
   -H "Authorization: Bearer TU_TOKEN"
 
 # Buscar pedidos pendientes
-curl -X GET "http://localhost/proyecto_final/backend/ms-pedidos/public/pedidos/buscar?estado=pendiente" \
+curl -X GET "http://localhost:8004/pedidos/buscar?estado=pendiente" \
   -H "Authorization: Bearer TU_TOKEN"
 
 # Crear pedido con productos
-curl -X POST http://localhost/proyecto_final/backend/ms-pedidos/public/pedidos \
+curl -X POST http://localhost:8004/pedidos \
   -H "Authorization: Bearer TU_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -278,29 +278,29 @@ curl -X POST http://localhost/proyecto_final/backend/ms-pedidos/public/pedidos \
   }'
 
 # Cambiar estado a "en preparación"
-curl -X PATCH http://localhost/proyecto_final/backend/ms-pedidos/public/pedidos/1/estado \
+curl -X PATCH http://localhost:8004/pedidos/1/estado \
   -H "Authorization: Bearer TU_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"estado":"en_preparacion"}'
 
 # Agregar producto a pedido existente
-curl -X POST http://localhost/proyecto_final/backend/ms-pedidos/public/pedidos/1/productos \
+curl -X POST http://localhost:8004/pedidos/1/productos \
   -H "Authorization: Bearer TU_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"producto_id": 2, "nombre_producto": "Limonada Natural", "cantidad": 2, "precio_unitario": 8000}'
 
 # Modificar cantidad
-curl -X PUT http://localhost/proyecto_final/backend/ms-pedidos/public/pedidos/1/productos/1 \
+curl -X PUT http://localhost:8004/pedidos/1/productos/1 \
   -H "Authorization: Bearer TU_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"cantidad": 3}'
 
 # Quitar producto
-curl -X DELETE http://localhost/proyecto_final/backend/ms-pedidos/public/pedidos/1/productos/2 \
+curl -X DELETE http://localhost:8004/pedidos/1/productos/2 \
   -H "Authorization: Bearer TU_TOKEN"
 
 # Cancelar pedido
-curl -X PATCH http://localhost/proyecto_final/backend/ms-pedidos/public/pedidos/1/estado \
+curl -X PATCH http://localhost:8004/pedidos/1/estado \
   -H "Authorization: Bearer TU_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"estado":"cancelado"}'

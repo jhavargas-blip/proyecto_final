@@ -148,8 +148,8 @@ frontend-restaurante/
 Desde la carpeta raíz del proyecto descargado desde GitHub:
 
 1. Inicia MySQL desde XAMPP Control Panel.
-2. Ejecuta `install_all.bat` una vez para Composer, archivos `.env` y la base de datos.
-3. Ejecuta `start_all.bat` para iniciar los cuatro servicios y el frontend.
+2. Ejecuta `install_all.bat` para instalar Composer y crear los archivos `.env`. Si MySQL esta activo, el instalador ofrece importar `database_setup.sql`; evita repetir esa importacion si ya hay datos.
+3. Ejecuta `start_all.bat` para iniciar o reutilizar los cuatro servicios y el frontend.
 4. Abre `http://localhost:8080`.
 
 ### Credenciales de prueba

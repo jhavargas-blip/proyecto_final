@@ -27,11 +27,14 @@ proyecto_final/
 
 1. Descarga el repositorio desde GitHub o clonalo en el equipo.
 2. Instala XAMPP y Composer 2. En XAMPP Control Panel, inicia MySQL.
-3. Ejecuta `install_all.bat` una vez. Instala las dependencias Composer de los cuatro servicios, crea sus `.env` desde `.env.example` y configura las bases de datos.
-4. Ejecuta `start_all.bat`. Si faltan dependencias o `.env`, los prepara y levanta los servicios y el frontend.
-5. Abre `http://localhost:8080`.
+3. Ejecuta `install_all.bat` una vez. Instala las dependencias Composer de los cuatro servicios y crea sus `.env` sin sobrescribir una configuracion existente.
+4. Si MySQL esta activo, el instalador pregunta si deseas importar `database_setup.sql`. En una instalacion nueva acepta; si ya hay datos, selecciona `N` para evitar repetir datos de ejemplo.
+5. Ejecuta `start_all.bat`. Si faltan dependencias o `.env`, los prepara, inicia los servicios disponibles y abre el frontend.
+6. Abre `http://localhost:8080`.
 
-El instalador detecta XAMPP en `C:\xampp`, `D:\xampp` o `E:\xampp`, o usa la variable `XAMPP_HOME`. Si MySQL tiene credenciales distintas de `root` sin contraseña, actualiza los archivos `.env` y la configuracion correspondiente del instalador antes de instalar.
+El arranque detecta PHP en el `PATH` o en XAMPP (`C:\xampp`, `D:\xampp`, `E:\xampp` o `F:\xampp`); Composer debe estar instalado y disponible en el `PATH`. Tambien puedes definir `XAMPP_HOME`. Si MySQL usa credenciales distintas de las de ejemplo, responde `N` a la primera importacion, ajusta `DB_HOST`, `DB_USER` y `DB_PASS` en los cuatro archivos `.env` y ejecuta `install_all.bat` de nuevo. El arranque no detiene procesos que ya ocupen los puertos.
+
+Para iniciar directamente con un solo clic, ejecuta `INICIAR_PROYECTO.bat`; es un acceso al mismo flujo de `start_all.bat`.
 
 ## URLs
 | Servicio | URL |

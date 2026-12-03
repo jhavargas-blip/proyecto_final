@@ -2,7 +2,7 @@
 
 ## Base URL
 ```
-http://localhost/proyecto_final/backend/ms-auth/public
+http://localhost:8001
 ```
 
 Las rutas de autenticación protegidas requieren `Authorization: Bearer <token>`. El endpoint `/health` es público.
@@ -144,14 +144,14 @@ Authorization: Bearer {token}
 
 ```bash
 # Login
-curl -X POST http://localhost/proyecto_final/backend/ms-auth/public/login \
+curl -X POST http://localhost:8001/login \
   -H "Content-Type: application/json" \
   -d '{"identifier":"admin","password":"admin123"}'
 
 # Validar token
-curl -X GET http://localhost/proyecto_final/backend/ms-auth/public/validate \
+curl -X GET http://localhost:8001/validate \
   -H "Authorization: Bearer TU_TOKEN_AQUI"
 
 # Health check
-curl http://localhost/proyecto_final/backend/ms-auth/public/health
+curl http://localhost:8001/health
 ```
