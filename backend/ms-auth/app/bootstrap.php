@@ -8,9 +8,8 @@ require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/Config/database_config.php';
 
 $app = AppFactory::create();
-$app->setBasePath('/');
 
-$cors = require __DIR__ . '/Middleware/CorsMiddleware.php';
+$cors = require __DIR__ . '/Middleware/cors.php';
 $routes = require __DIR__ . '/Routes/endpoints.php';
 
 $app->addBodyParsingMiddleware([

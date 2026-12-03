@@ -19,40 +19,29 @@ proyecto_final/
 - **Comunicación:** REST API + fetch()
 
 ## Requisitos
-- XAMPP (Apache + MySQL)
-- PHP 8.1+
+- Windows con PHP 8+ (PHP incluido en XAMPP es compatible)
 - Composer 2+
+- MySQL; XAMPP es la opcion recomendada
 
 ## Instalación Rápida
 
-```bash
-# 1. Iniciar MySQL y Apache en XAMPP Control Panel
+1. Descarga el repositorio desde GitHub o clonalo en el equipo.
+2. Instala XAMPP y Composer 2. En XAMPP Control Panel, inicia MySQL.
+3. Ejecuta `install_all.bat` una vez. Instala las dependencias Composer de los cuatro servicios, crea sus `.env` desde `.env.example` y configura las bases de datos.
+4. Ejecuta `start_all.bat`. Si faltan dependencias o `.env`, los prepara y levanta los servicios y el frontend.
+5. Abre `http://localhost:8080`.
 
-# 2. Crear bases de datos
-cd C:\xampp\htdocs\proyecto_final
-cmd /c run_sql.bat
-
-# 3. Instalar dependencias (4 microservicios)
-cd backend\ms-auth && composer install
-cd ..\ms-reservas && composer install
-cd ..\ms-productos && composer install
-cd ..\ms-pedidos && composer install
-
-# 4. Configurar Apache (httpd.conf)
-# LoadModule rewrite_module modules/mod_rewrite.so
-# AllowOverride All
-# Reiniciar Apache
-```
+El instalador detecta XAMPP en `C:\xampp`, `D:\xampp` o `E:\xampp`, o usa la variable `XAMPP_HOME`. Si MySQL tiene credenciales distintas de `root` sin contraseña, actualiza los archivos `.env` y la configuracion correspondiente del instalador antes de instalar.
 
 ## URLs
 | Servicio | URL |
 |----------|-----|
-| Login | `http://localhost/proyecto_final/frontend/frontend-restaurante/index.html` |
-| Dashboard | `http://localhost/proyecto_final/frontend/frontend-restaurante/dashboard.html` |
-| ms-auth | `http://localhost/proyecto_final/backend/ms-auth/public` |
-| ms-reservas | `http://localhost/proyecto_final/backend/ms-reservas/public` |
-| ms-productos | `http://localhost/proyecto_final/backend/ms-productos/public` |
-| ms-pedidos | `http://localhost/proyecto_final/backend/ms-pedidos/public` |
+| Login | `http://localhost:8080/index.html` |
+| Dashboard | `http://localhost:8080/dashboard.html` |
+| ms-auth | `http://localhost:8001` |
+| ms-reservas | `http://localhost:8002` |
+| ms-productos | `http://localhost:8003` |
+| ms-pedidos | `http://localhost:8004` |
 
 ## Credenciales Demo
 | Usuario | Contraseña | Rol |
@@ -82,10 +71,10 @@ ms-pedidos:    CRUD /pedidos, POST /pedidos/{id}/productos, PATCH /pedidos/{id}/
 
 ## Health Checks
 ```bash
-curl http://localhost/proyecto_final/backend/ms-auth/public/health
-curl http://localhost/proyecto_final/backend/ms-reservas/public/health
-curl http://localhost/proyecto_final/backend/ms-productos/public/health
-curl http://localhost/proyecto_final/backend/ms-pedidos/public/health
+curl http://localhost:8001/health
+curl http://localhost:8002/health
+curl http://localhost:8003/health
+curl http://localhost:8004/health
 ```
 
 ## Licencia

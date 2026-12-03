@@ -1,153 +1,152 @@
 @echo off
 chcp 65001 >nul
-title Yad Restaurante - Inicio Total (UN CLIC)
-color 0A
-setlocal enabledelayedexpansion
+setlocal
+title Yad Restaurante - Iniciar servicios
 
-echo ============================================================
-echo   YAD RESTAURANTE - INICIO TOTAL (UN CLIC)
-echo ============================================================
-echo.
-
-:: ============================================================
-% CONFIGURACION AUTOMATICA
-:: ============================================================
-set "DIR=%~dp0"
-set "XAMPP=C:\xampp"
-if exist "D:\xampp" set "XAMPP=D:\xampp"
-if exist "E:\xampp" set "XAMPP=E:\xampp"
-
-:: Detectar mysql
-set "MYSQL=mysql"
-if exist "%XAMPP%\mysql\bin\mysql.exe" set "MYSQL=%XAMPP%\mysql\bin\mysql.exe"
-if exist "%XAMPP%\mysql\bin\mysqld.exe" set "MYSQLD=%XAMPP%\mysql\bin\mysqld.exe"
-
-:: ============================================================
-% 1. VERIFICAR REQUISITOS
-:: ============================================================
-echo [1/5] Verificando requisitos...
-where php >nul 2>&1 || (echo ❌ PHP no en PATH & pause & exit /b 1)
-where composer >nul 2>&1 || (echo ❌ Composer no en PATH & pause & exit /b 1)
-where mysql >nul 2>&1 || if exist "%MYSQL%" (set "MYSQL=%MYSQL%") else if exist "%MYSQLD%" (set "MYSQL=%XAMPP%\mysql\bin\mysql.exe") else (echo ❌ MySQL no encontrado & pause & exit /b 1)
-echo ✓ Requisitos OK
-
-:: ============================================================
-:: INICIAR MYSQL (XAMPP)
-:: ============================================================
-echo.
-echo [1/4] Iniciando MySQL...
-%MYSQL% -u root -e "SELECT 1;" >nul 2>&1
-if errorlevel 1 (
-    echo Iniciando MySQL (XAMPP)...
-    if exist "%MYSQLD%" (
-        start "" "%MYSQLD%" --defaults-file="%XAMPP%\mysql\bin\my.ini" --standalone
-        timeout /t 5 >nul
-    ) else if exist "%XAMPP%\xampp-control.exe" (
-        start "" "%XAMPP%\xampp-control.exe"
-        timeout /t 3 >nul
-    )
-    echo Esperando MySQL...
-    for /l %%i in (1,1,30) do (
-        mysql -u root -e "SELECT 1;" >nul 2>&1
-        if not errorlevel 1 (echo ✓ MySQL listo & goto :mysql_ok)
-        timeout /t 1 >nul
-    )
-    echo ❌ MySQL no inicia & pause & exit /b 1
-:mysql_ok
-echo ✓ MySQL OK
-
-:: ============================================================
-% CREAR BASES DE DATOS + EJECUTAR SQL
-:: ============================================================
-echo.
-echo [2/4] Configurando Base de Datos...
-mysql -u root -e "CREATE DATABASE IF NOT EXISTS ms_auth_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-mysql -u root -e "CREATE DATABASE IF NOT EXISTS ms_reservas_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-mysql -u root -e "CREATE DATABASE IF NOT EXISTS ms_productos_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-mysql -u root -e "CREATE DATABASE IF NOT EXISTS ms_pedidos_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-mysql -u root < "%~dp0database_setup.sql"
-echo ✓ Base de datos lista
-
-:: ============================================================
-% COMPOSER INSTALL
-:: ============================================================
-echo.
-echo [3/4] Instalando dependencias...
-for %%s in (ms-auth ms-reservas ms-productos ms-pedidos) do (
-    echo Instalando %%s...
-    cd /d "%~dp0backend\%%s"
-    composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev >nul
-    if errorlevel 1 echo ❌ Error en %%s & pause & exit /b 1
-    echo ✓ %%s
+set "ROOT=%~dp0"
+if not defined XAMPP_HOME (
+    for %%D in (C D E) do if not defined XAMPP_HOME if exist "%%D:\xampp\php\php.exe" set "XAMPP_HOME=%%D:\xampp"
 )
-cd /d "%~dp0"
-echo ✓ Dependencias listas
+if defined XAMPP_HOME set "PATH=%XAMPP_HOME%\php;%PATH%"
 
-:: ============================================================
-% CREAR .ENV
-:: ============================================================
-for %%s in (ms-auth ms-reservas ms-productos ms-pedidos) do (
-    if not exist "backend\%%s\.env" (
-        if exist "backend\%%s\.env.example" copy "backend\%%s\.env.example" "backend\%%s\.env" >nul
-    )
+where php.exe >nul 2>&1
+if errorlevel 1 goto :php_missing
+where composer.bat >nul 2>&1
+if errorlevel 1 where composer.exe >nul 2>&1
+if errorlevel 1 goto :composer_missing
+
+set "CURL_AVAILABLE=1"
+where curl.exe >nul 2>&1
+if errorlevel 1 set "CURL_AVAILABLE=0"
+
+echo Preparando configuracion y dependencias...
+for %%S in (ms-auth ms-reservas ms-productos ms-pedidos) do (
+    call :prepare_service %%S
+    if errorlevel 1 goto :failed
 )
 
-:: ============================================================
-% INICIAR TODO (5 VENTANAS)
-:: ============================================================
-echo.
-echo [4/4] Iniciando todo...
-echo.
+call :find_mysql
+if not errorlevel 1 (
+    "%MYSQL_CMD%" -u root -e "SELECT 1;" >nul 2>&1
+    if errorlevel 1 echo AVISO: MySQL no responde. Inicia MySQL desde XAMPP para usar la aplicacion.
+) else (
+    echo AVISO: mysql.exe no esta disponible; los endpoints que usan la base de datos no funcionaran hasta instalar MySQL.
+)
 
-start "YAD Auth (8001)" cmd /k "cd /d "%~dp0backend\ms-auth\public" && php -S localhost:8001"
-timeout /t 1 >nul
-start "YAD Reservas (8002)" cmd /k "cd /d "%~dp0backend\ms-reservas\public" && php -S localhost:8002"
-timeout /t 1 >nul
-start "YAD Productos (8003)" cmd /k "cd /d "%~dp0backend\ms-productos\public" && php -S localhost:8003"
-timeout /t 1 >nul
-start "YAD Pedidos (8004)" cmd /k "cd /d "%~dp0backend\ms-pedidos\public" && php -S localhost:8004"
-timeout /t 1 >nul
-start "YAD Frontend (8080)" cmd /k "cd /d "%~dp0frontend\frontend-restaurante" && php -S localhost:8080"
-timeout /t 3 >nul
+echo Iniciando microservicios...
+call :launch_api ms-auth 8001
+call :launch_api ms-reservas 8002
+call :launch_api ms-productos 8003
+call :launch_api ms-pedidos 8004
 
-start "" "http://localhost:8080/index.html"
+echo Iniciando frontend...
+start "Yad Frontend (8080)" /D "%ROOT%frontend\frontend-restaurante" cmd /k "php -S localhost:8080 -t ."
+
+if "%CURL_AVAILABLE%"=="1" (
+    echo Verificando endpoints de salud...
+    call :check_health ms-auth 8001
+    if errorlevel 1 goto :failed
+    call :check_health ms-reservas 8002
+    if errorlevel 1 goto :failed
+    call :check_health ms-productos 8003
+    if errorlevel 1 goto :failed
+    call :check_health ms-pedidos 8004
+    if errorlevel 1 goto :failed
+) else (
+    echo AVISO: curl.exe no esta disponible; no se pudieron verificar los health checks.
+)
 
 echo.
-echo ============================================================
-echo  ✅ TODO LISTO - YAD RESTAURANTE FUNCIONANDO
-echo ============================================================
+echo Aplicacion iniciada: http://localhost:8080
+echo Auth:      http://localhost:8001/health
+echo Reservas:  http://localhost:8002/health
+echo Productos: http://localhost:8003/health
+echo Pedidos:   http://localhost:8004/health
+start "" "http://localhost:8080"
+exit /b 0
+
+:prepare_service
+set "SERVICE=%~1"
+set "SERVICE_DIR=%ROOT%backend\%SERVICE%"
+if not exist "%SERVICE_DIR%\composer.json" (
+    echo ERROR: No se encuentra %SERVICE_DIR%\composer.json
+    exit /b 1
+)
+if not exist "%SERVICE_DIR%\.env" (
+    if not exist "%SERVICE_DIR%\.env.example" (
+        echo ERROR: No se encuentra %SERVICE_DIR%\.env.example
+        exit /b 1
+    )
+    copy "%SERVICE_DIR%\.env.example" "%SERVICE_DIR%\.env" >nul
+    if errorlevel 1 (
+        echo ERROR: No se pudo crear %SERVICE_DIR%\.env
+        exit /b 1
+    )
+)
+if not exist "%SERVICE_DIR%\vendor\autoload.php" (
+    echo Instalando Composer para %SERVICE%...
+    pushd "%SERVICE_DIR%"
+    composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev
+    if errorlevel 1 (
+        popd
+        echo ERROR: Composer fallo en %SERVICE%
+        exit /b 1
+    )
+    popd
+)
+if not exist "%SERVICE_DIR%\vendor\autoload.php" (
+    echo ERROR: Falta %SERVICE_DIR%\vendor\autoload.php
+    exit /b 1
+)
+exit /b 0
+
+:find_mysql
+set "MYSQL_CMD=mysql.exe"
+where mysql.exe >nul 2>&1
+if not errorlevel 1 exit /b 0
+if defined XAMPP_HOME set "MYSQL_CMD=%XAMPP_HOME%\mysql\bin\mysql.exe"
+if exist "%MYSQL_CMD%" exit /b 0
+exit /b 1
+
+:launch_api
+set "SERVICE=%~1"
+set "PORT=%~2"
+if "%CURL_AVAILABLE%"=="1" (
+    curl.exe --fail --silent --max-time 2 "http://localhost:%PORT%/health" >nul 2>&1
+    if not errorlevel 1 (
+        echo %SERVICE% ya responde en el puerto %PORT%.
+        exit /b 0
+    )
+)
+start "Yad %SERVICE% (%PORT%)" /D "%ROOT%backend\%SERVICE%" cmd /k "php -S localhost:%PORT% -t public public/index.php"
+exit /b 0
+
+:check_health
+set "SERVICE=%~1"
+set "PORT=%~2"
+for /l %%I in (1,1,20) do (
+    curl.exe --fail --silent --max-time 2 "http://localhost:%PORT%/health" >nul 2>&1
+    if not errorlevel 1 (
+        echo %SERVICE% responde en %PORT%.
+        exit /b 0
+    )
+    timeout /t 1 /nobreak >nul
+)
+echo ERROR: %SERVICE% no respondio en http://localhost:%PORT%/health
+exit /b 1
+
+:php_missing
+echo ERROR: PHP no esta en PATH ni en XAMPP_HOME.
+echo Agrega PHP 8 o posterior al PATH o define XAMPP_HOME.
+goto :failed
+
+:composer_missing
+echo ERROR: Composer no esta instalado o no esta en PATH.
+echo Instala Composer y vuelve a ejecutar este archivo.
+goto :failed
+
+:failed
 echo.
-echo ACCESO:
-echo   Login:     http://localhost:8080/index.html
-echo   Dashboard: http://localhost:8080/dashboard.html
-echo.
-echo CREDENCIALES:
-echo   Admin:     admin / admin123
-echo   Empleado:  empleado / empleado123
-echo.
-echo SERVICIOS:
-echo   [8001] Auth      - http://localhost:8001/health
-echo   [8002] Reservas  - http://localhost:8002/health
-echo   [8003] Productos - http://localhost:8003/health
-echo   [8004] Pedidos   - http://localhost:8004/health
-echo   [8080] Frontend  - http://localhost:8080
-echo.
-echo CREDENCIALES:
-echo   Admin:     admin / admin123
-echo   Empleado:  empleado / empleado123
-echo.
-echo SERVICIOS:
-echo   [8001] Auth      - http://localhost:8001/health
-echo   [8002] Reservas  - http://localhost:8002/health
-echo   [8003] Productos - http://localhost:8003/health
-echo   [8004] Pedidos   - http://localhost:8004/health
-echo   [8080] Frontend  - http://localhost:8080
-echo.
-echo CREDENCIALES:
-echo   Admin:     admin / admin123
-echo   Empleado:  empleado / empleado123
-echo.
-echo ============================================================
-echo  ⚠ MANTEN ESTA VENTANA ABIERTA PARA MANTENER LOS SERVICIOS
-echo ============================================================
+echo No se pudo iniciar completamente el proyecto.
 pause
+exit /b 1

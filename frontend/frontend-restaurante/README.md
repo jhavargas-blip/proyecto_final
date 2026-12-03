@@ -20,27 +20,7 @@ Aplicación frontend desarrollada con HTML5, CSS3 y JavaScript Vanilla (ES6+) pa
 
 ## Configuración
 
-### 1. Configurar API_BASE (js/api.js)
-
-**Opción A: Apache (XAMPP) - Rutas completas**
-```javascript
-const API_BASE = {
-    auth: 'http://localhost/proyecto_final/backend/ms-auth/public',
-    reservas: 'http://localhost/proyecto_final/backend/ms-reservas/public',
-    productos: 'http://localhost/proyecto_final/backend/ms-productos/public',
-    pedidos: 'http://localhost/proyecto_final/backend/ms-pedidos/public'
-};
-```
-
-**Opción B: PHP Built-in Server (puertos separados)**
-```javascript
-const API_BASE = {
-    auth: 'http://localhost:8001',
-    reservas: 'http://localhost:8002',
-    productos: 'http://localhost:8003',
-    pedidos: 'http://localhost:8004'
-};
-```
+`js/api.js` ya apunta a `http://localhost:8001`–`8004`. Al ejecutar `start_all.bat` desde la carpeta raíz del repositorio no es necesario editar esas URLs.
 
 ### 2. Credenciales de prueba
 | Usuario | Contraseña | Rol |
@@ -165,29 +145,12 @@ frontend-restaurante/
 
 ## Inicio Rápido
 
-### Opción A: Apache (XAMPP) - Recomendado para producción
-1. Iniciar Apache y MySQL en XAMPP Control Panel
-2. Configurar `httpd.conf`: `LoadModule rewrite_module` + `AllowOverride All`
-3. Acceder: `http://localhost/proyecto_final/frontend/frontend-restaurante/index.html`
+Desde la carpeta raíz del proyecto descargado desde GitHub:
 
-### Opción B: PHP Built-in Server (Desarrollo rápido)
-```bash
-# Terminal 1 - Auth
-cd backend/ms-auth/public && php -S localhost:8001
-
-# Terminal 2 - Reservas
-cd backend/ms-reservas/public && php -S localhost:8002
-
-# Terminal 3 - Productos
-cd backend/ms-productos/public && php -S localhost:8003
-
-# Terminal 4 - Pedidos
-cd backend/ms-pedidos/public && php -S localhost:8004
-
-# Terminal 5 - Frontend
-cd frontend/frontend-restaurante && php -S localhost:8080
-```
-Luego editar `js/api.js` para usar puertos 8001-8004.
+1. Inicia MySQL desde XAMPP Control Panel.
+2. Ejecuta `install_all.bat` una vez para Composer, archivos `.env` y la base de datos.
+3. Ejecuta `start_all.bat` para iniciar los cuatro servicios y el frontend.
+4. Abre `http://localhost:8080`.
 
 ### Credenciales de prueba
 - **Admin**: `admin` / `admin123`

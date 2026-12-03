@@ -2,13 +2,16 @@
 
 namespace App\Middleware;
 
-use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Http\Message\ResponseInterface as Response;
+use Psr\Http\Message\ServerRequestInterface as Request;
+use Psr\Http\Server\MiddlewareInterface;
+use Psr\Http\Message\ResponseInterface as Response;
+use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Http\Server\RequestHandlerInterface as RequestHandler;
 
-class CorsMiddleware
+class CorsMiddleware implements MiddlewareInterface
 {
-    public function __invoke($request, $handler)
+    public function process(Request $request, RequestHandler $handler): Response
     {
         $response = $handler->handle($request);
         

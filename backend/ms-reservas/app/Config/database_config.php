@@ -1,6 +1,9 @@
 <?php
 use Illuminate\Database\Capsule\Manager as Capsule;
 
+require_once dirname(__DIR__, 3) . '/load_env.php';
+loadEnvironmentFile(dirname(__DIR__, 2) . '/.env');
+
 $capsule = new Capsule;
 
 $capsule->addConnection([

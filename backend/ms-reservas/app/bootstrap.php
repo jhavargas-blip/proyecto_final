@@ -10,9 +10,8 @@ require __DIR__ . '/Config/database_config.php';
 date_default_timezone_set('America/Bogota');
 
 $app = AppFactory::create();
-$app->setBasePath('/');
 
-$cors = require __DIR__ . '/Middleware/CorsMiddleware.php';
+$cors = require __DIR__ . '/Middleware/cors.php';
 $routes = require __DIR__ . '/Routes/endpoints.php';
 
 $app->addBodyParsingMiddleware([
