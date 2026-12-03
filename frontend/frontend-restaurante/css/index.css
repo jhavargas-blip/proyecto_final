@@ -162,67 +162,6 @@ main {
     display: none;
 }
 
-.demo-credentials {
-    background: var(--light);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 16px;
-    margin-top: 20px;
-    font-size: 0.85rem;
-}
-
-.demo-credentials small {
-    display: block;
-    color: var(--gray);
-    margin-bottom: 12px;
-    font-weight: 500;
-}
-
-.cred-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: var(--lighter);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 10px 12px;
-    margin: 6px 0;
-    cursor: pointer;
-    transition: all 0.2s;
-    font-family: inherit;
-    font-size: 0.85rem;
-    width: 100%;
-    text-align: left;
-}
-
-.cred-item:hover {
-    background: var(--accent);
-    color: white;
-    border-color: var(--accent);
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
-}
-
-.cred-item kbd {
-    background: var(--dark);
-    color: white;
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-size: 0.75rem;
-    font-family: monospace;
-    flex-shrink: 0;
-}
-
-.cred-item span {
-    color: var(--gray);
-    font-size: 0.8rem;
-}
-
-.cred-item:hover kbd,
-.cred-item:hover span {
-    color: white;
-}
-
 @media (max-width: 480px) {
     .login-card {
         padding: 28px 20px;
