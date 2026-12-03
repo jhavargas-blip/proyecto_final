@@ -3,10 +3,10 @@
 // ============================================
 
 const API_BASE = {
-    auth: 'http://localhost/proyecto_final/backend/ms-auth/public',
-    reservas: 'http://localhost/proyecto_final/backend/ms-reservas/public',
-    productos: 'http://localhost/proyecto_final/backend/ms-productos/public',
-    pedidos: 'http://localhost/proyecto_final/backend/ms-pedidos/public'
+    auth: 'http://localhost:8001',
+    reservas: 'http://localhost:8002',
+    productos: 'http://localhost:8003',
+    pedidos: 'http://localhost:8004'
 };
 
 class ApiClient {

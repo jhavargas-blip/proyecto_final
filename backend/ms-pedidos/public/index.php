@@ -7,7 +7,7 @@ use Slim\Factory\AppFactory;
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../app/Config/database_config.php';
 
-$cors = require __DIR__ . '/../app/Middleware/cors.php';
+$cors = require __DIR__ . '/../app/Middleware/CorsMiddleware.php';
 $routes = require __DIR__ . '/../app/Routes/endpoints.php';
 
 $app = AppFactory::create();
