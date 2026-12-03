@@ -126,8 +126,7 @@ class App {
             UI.showInfo('Actualizando dashboard...');
         });
 
-        // Logout buttons
-        document.getElementById('btn-logout')?.addEventListener('click', () => window.auth?.logout());
+        // Logout button (sidebar only)
         document.getElementById('btn-logout-sidebar')?.addEventListener('click', () => window.auth?.logout());
 
         // Check auth and load
@@ -191,33 +190,15 @@ class App {
         }
         
         const user = window.auth?.getUser();
-        const navAuth = document.getElementById('nav-auth');
-        const userInfo = document.getElementById('user-info');
         const sidebarUserName = document.getElementById('sidebar-user-name');
         const sidebarUserRole = document.getElementById('sidebar-user-role');
         const sidebarUserAvatar = document.getElementById('sidebar-user-avatar');
-        const userAvatar = document.getElementById('user-avatar');
-        const userName = document.getElementById('user-name');
         
         if (user) {
-            // Header user info
-            if (userInfo && navAuth) {
-                const nombre = user.nombre.length > 20 ? user.nombre.substring(0, 18) + '...' : user.nombre;
-                userInfo.textContent = `${nombre} (${user.rol})`;
-                navAuth.style.display = 'flex';
-            }
-            
             // Sidebar user info
             if (sidebarUserName) sidebarUserName.textContent = user.nombre;
             if (sidebarUserRole) sidebarUserRole.textContent = user.rol;
             if (sidebarUserAvatar) sidebarUserAvatar.textContent = user.nombre.charAt(0).toUpperCase();
-            
-            // Header user menu
-            if (userAvatar) userAvatar.textContent = user.nombre.charAt(0).toUpperCase();
-            if (userName) userName.textContent = user.nombre;
-            
-            // Show user menu
-            document.getElementById('user-menu')?.style.setProperty('display', 'flex', 'important');
         }
         
         const hash = window.location.hash.slice(1) || 'dashboard';
