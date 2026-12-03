@@ -5,6 +5,7 @@
 class App {
     constructor() {
         this.currentRoute = 'dashboard';
+        this.sidebarCollapsed = false;
         this.init();
     }
 
@@ -91,11 +92,18 @@ class App {
         // Mobile menu toggle
         this.initMobileMenu();
 
+        // Sidebar toggle
+        this.initSidebarToggle();
+
         // Navigation
         document.querySelectorAll('[data-route]').forEach(link => {
             link.addEventListener('click', (e) => {
                 e.preventDefault();
                 this.navigate(link.dataset.route);
+                // Close sidebar on mobile after navigation
+                if (window.innerWidth <= 1024) {
+                    this.closeSidebar();
+                }
             });
         });
 
@@ -112,14 +120,15 @@ class App {
             document.getElementById(id)?.addEventListener('click', handler);
         });
 
-        // Refresh dashboard button
+        // Refresh dashboard
         document.getElementById('btn-refresh-dashboard')?.addEventListener('click', () => {
             window.dashboardStats?.load();
             UI.showInfo('Actualizando dashboard...');
         });
 
-        // Logout
+        // Logout buttons
         document.getElementById('btn-logout')?.addEventListener('click', () => window.auth?.logout());
+        document.getElementById('btn-logout-sidebar')?.addEventListener('click', () => window.auth?.logout());
 
         // Check auth and load
         this.checkAuthAndLoadDashboard();
@@ -128,20 +137,35 @@ class App {
     initMobileMenu() {
         // Create mobile menu button if not exists
         if (!document.getElementById('mobile-menu-btn')) {
-            const header = document.querySelector('header');
+            const header = document.querySelector('.top-header');
             if (header) {
                 const btn = document.createElement('button');
                 btn.id = 'mobile-menu-btn';
-                btn.className = 'btn btn-secondary btn-sm mobile-menu-btn';
+                btn.className = 'mobile-menu-btn';
                 btn.innerHTML = '☰';
                 btn.style.display = 'none';
-                btn.onclick = () => this.toggleMobileMenu();
-                header.querySelector('nav')?.prepend(btn);
+                btn.onclick = () => this.toggleSidebar();
+                header.querySelector('.header-left')?.prepend(btn);
             }
         }
     }
 
-    toggleMobileMenu() {
+    initSidebarToggle() {
+        const sidebar = document.querySelector('.sidebar');
+        const overlay = document.querySelector('.sidebar-overlay');
+        
+        if (overlay) {
+            overlay.addEventListener('click', () => this.closeSidebar());
+        }
+
+        // Check localStorage for collapsed state
+        const collapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+        if (collapsed) {
+            document.querySelector('.sidebar')?.classList.add('collapsed');
+        }
+    }
+
+    toggleSidebar() {
         const sidebar = document.querySelector('.sidebar');
         const overlay = document.querySelector('.sidebar-overlay');
         
@@ -149,14 +173,14 @@ class App {
             sidebar.classList.toggle('open');
         }
         
-        if (!overlay) {
-            const newOverlay = document.createElement('div');
-            newOverlay.className = 'sidebar-overlay';
-            newOverlay.onclick = () => this.toggleMobileMenu();
-            document.body.appendChild(newOverlay);
-        } else {
+        if (overlay) {
             overlay.classList.toggle('show');
         }
+    }
+
+    closeSidebar() {
+        document.querySelector('.sidebar')?.classList.remove('open');
+        document.querySelector('.sidebar-overlay')?.classList.remove('show');
     }
 
     async checkAuthAndLoadDashboard() {
@@ -169,10 +193,31 @@ class App {
         const user = window.auth?.getUser();
         const navAuth = document.getElementById('nav-auth');
         const userInfo = document.getElementById('user-info');
-        if (user && userInfo && navAuth) {
-            const nombre = user.nombre.length > 20 ? user.nombre.substring(0, 18) + '...' : user.nombre;
-            userInfo.textContent = `${nombre} (${user.rol})`;
-            navAuth.style.display = 'flex';
+        const sidebarUserName = document.getElementById('sidebar-user-name');
+        const sidebarUserRole = document.getElementById('sidebar-user-role');
+        const sidebarUserAvatar = document.getElementById('sidebar-user-avatar');
+        const userAvatar = document.getElementById('user-avatar');
+        const userName = document.getElementById('user-name');
+        
+        if (user) {
+            // Header user info
+            if (userInfo && navAuth) {
+                const nombre = user.nombre.length > 20 ? user.nombre.substring(0, 18) + '...' : user.nombre;
+                userInfo.textContent = `${nombre} (${user.rol})`;
+                navAuth.style.display = 'flex';
+            }
+            
+            // Sidebar user info
+            if (sidebarUserName) sidebarUserName.textContent = user.nombre;
+            if (sidebarUserRole) sidebarUserRole.textContent = user.rol;
+            if (sidebarUserAvatar) sidebarUserAvatar.textContent = user.nombre.charAt(0).toUpperCase();
+            
+            // Header user menu
+            if (userAvatar) userAvatar.textContent = user.nombre.charAt(0).toUpperCase();
+            if (userName) userName.textContent = user.nombre;
+            
+            // Show user menu
+            document.getElementById('user-menu')?.style.setProperty('display', 'flex', 'important');
         }
         
         const hash = window.location.hash.slice(1) || 'dashboard';
@@ -188,7 +233,7 @@ class App {
             return;
         }
 
-        // Update active nav
+        // Update active nav link
         document.querySelectorAll('[data-route]').forEach(link => {
             link.classList.toggle('active', link.dataset.route === route);
         });
@@ -209,8 +254,18 @@ class App {
         window.location.hash = route;
 
         // Close mobile menu
-        document.querySelector('.sidebar')?.classList.remove('open');
-        document.querySelector('.sidebar-overlay')?.classList.remove('show');
+        this.closeSidebar();
+
+        // Update page title
+        const titles = {
+            dashboard: 'Panel de Control',
+            mesas: 'Gestión de Mesas',
+            reservas: 'Gestión de Reservas',
+            categorias: 'Gestión de Categorías',
+            productos: 'Gestión de Productos',
+            pedidos: 'Gestión de Pedidos'
+        };
+        document.getElementById('page-title').textContent = titles[route] || 'Panel de Control';
 
         // Initialize module
         const modules = {
@@ -226,8 +281,7 @@ class App {
             modules[route]();
         }
     }
-
-    }
+}
 
 // Initialize on DOM ready
 document.addEventListener('DOMContentLoaded', () => {
@@ -239,5 +293,13 @@ window.addEventListener('hashchange', () => {
     if (window.app && window.location.pathname.includes('dashboard.html')) {
         const hash = window.location.hash.slice(1);
         if (hash) window.app.navigate(hash);
+    }
+});
+
+// Handle window resize
+window.addEventListener('resize', () => {
+    if (window.innerWidth > 1024) {
+        document.querySelector('.sidebar')?.classList.remove('open');
+        document.querySelector('.sidebar-overlay')?.classList.remove('show');
     }
 });
