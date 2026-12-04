@@ -3,13 +3,21 @@
 ## Arquitectura
 ```
 proyecto_final/
-├── backend/                    # 4 Microservicios independientes
-│   ├── ms-auth/               # Autenticación (login, token, sesión)
-│   ├── ms-reservas/           # Mesas + Reservas
-│   ├── ms-productos/          # Categorías + Productos
-│   └── ms-pedidos/            # Pedidos + Detalles
-└── frontend/
-    └── frontend-restaurante/  # SPA Vanilla JS
+├── backend/                    # 4 microservicios independientes
+│   ├── load_env.php
+│   ├── ms-auth/                # Autenticación
+│   ├── ms-reservas/            # Mesas y reservas
+│   ├── ms-productos/           # Categorías y productos
+│   └── ms-pedidos/             # Pedidos y detalles
+├── db/
+│   └── database_setup.sql      # Esquema y datos de prueba
+├── docs/                       # Índice de documentación
+├── frontend/                   # SPA Vanilla JS
+│   ├── css/
+│   ├── js/
+│   ├── index.html
+│   └── dashboard.html
+└── scripts/                    # Instalación y arranque
 ```
 
 ## Tecnologías
@@ -28,7 +36,7 @@ proyecto_final/
 1. Descarga el repositorio desde GitHub o clonalo en el equipo.
 2. Instala XAMPP y Composer 2. En XAMPP Control Panel, inicia MySQL.
 3. Ejecuta `install_all.bat` una vez. Instala las dependencias Composer de los cuatro servicios y crea sus `.env` sin sobrescribir una configuracion existente.
-4. Si MySQL esta activo, el instalador pregunta si deseas importar `database_setup.sql`. En una instalacion nueva acepta; si ya hay datos, selecciona `N` para evitar repetir datos de ejemplo.
+4. Si MySQL esta activo, el instalador pregunta si deseas importar `db/database_setup.sql`. En una instalacion nueva acepta; si ya hay datos, selecciona `N` para evitar repetir datos de ejemplo.
 5. Ejecuta `start_all.bat`. Si faltan dependencias o `.env`, los prepara, inicia los servicios disponibles y abre el frontend.
 6. Abre `http://localhost:8080`.
 
@@ -61,10 +69,12 @@ ms-pedidos:    CRUD /pedidos, POST /pedidos/{id}/productos, PATCH /pedidos/{id}/
 ```
 
 ## Documentación Detallada
+- [Índice de documentación](docs/README.md)
 - `backend/ms-auth/README.md`
 - `backend/ms-reservas/README.md`
 - `backend/ms-productos/README.md`
 - `backend/ms-pedidos/README.md`
+- `frontend/README.md`
 
 ## Estructura de BD (4 bases)
 - `ms_auth_db` → usuarios

@@ -119,28 +119,23 @@ El frontend maneja automáticamente:
 ## Estructura del Proyecto
 
 ```
-frontend-restaurante/
-├── index.html          # Login page
-├── dashboard.html      # Dashboard SPA
+frontend/
+├── index.html          # Inicio de sesión
+├── dashboard.html      # Panel principal
 ├── css/
-│   ├── index.css       # Estilos login
-│   └── dashboard.css   # Estilos dashboard
+│   ├── index.css       # Estilos de inicio de sesión
+│   └── dashboard.css   # Estilos del panel
 ├── js/
 │   ├── api.js          # Cliente API centralizado
-│   ├── auth.js         # Módulo autenticación
-│   ├── ui.js           # Utilidades UI (toast, modals, tablas)
-│   ├── app.js          # Router SPA + init
-│   ├── mesas.js        # Módulo mesas
-│   ├── reservas.js     # Módulo reservas
-│   ├── categorias.js   # Módulo categorías
-│   ├── productos.js    # Módulo productos
-│   ├── pedidos.js      # Módulo pedidos
-│   ├── dashboard-stats.js  # Estadísticas dashboard
-│   └── app.js          # Router principal
-├── css/
-│   ├── index.css
-│   └── dashboard.css
-└── assets/
+│   ├── app.js          # Inicialización y lógica de la SPA
+│   ├── auth.js         # Autenticación
+│   ├── categorias.js
+│   ├── mesas.js
+│   ├── pedidos.js
+│   ├── productos.js
+│   ├── reservas.js
+│   └── ui.js           # Utilidades de interfaz
+└── README.md
 ```
 
 ## Inicio Rápido
@@ -148,7 +143,7 @@ frontend-restaurante/
 Desde la carpeta raíz del proyecto descargado desde GitHub:
 
 1. Inicia MySQL desde XAMPP Control Panel.
-2. Ejecuta `install_all.bat` para instalar Composer y crear los archivos `.env`. Si MySQL esta activo, el instalador ofrece importar `database_setup.sql`; evita repetir esa importacion si ya hay datos.
+2. Ejecuta `install_all.bat` para instalar Composer y crear los archivos `.env`. Si MySQL esta activo, el instalador ofrece importar `db/database_setup.sql`; evita repetir esa importacion si ya hay datos.
 3. Ejecuta `start_all.bat` para iniciar o reutilizar los cuatro servicios y el frontend.
 4. Abre `http://localhost:8080`.
 

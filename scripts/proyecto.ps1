@@ -144,7 +144,7 @@ function Get-EnvironmentValue {
 function Import-DatabaseSetup {
     $mysqlPath = Get-MySqlPath
     if (-not $mysqlPath) {
-        Write-Warning 'No se encontro mysql.exe. Inicia MySQL e importa database_setup.sql manualmente si necesitas crear la base de datos.'
+        Write-Warning 'No se encontro mysql.exe. Inicia MySQL e importa db\database_setup.sql manualmente si necesitas crear la base de datos.'
         return
     }
 
@@ -180,7 +180,7 @@ function Import-DatabaseSetup {
         Write-Warning "Ya existen $schemaCount de las 4 bases. El SQL puede agregar datos de ejemplo duplicados."
     }
 
-    $answer = Read-Host "Importar database_setup.sql? (S/N, predeterminado $defaultAnswer)"
+    $answer = Read-Host "Importar db\database_setup.sql? (S/N, predeterminado $defaultAnswer)"
     if ([string]::IsNullOrWhiteSpace($answer)) {
         $answer = $defaultAnswer
     }
@@ -189,11 +189,11 @@ function Import-DatabaseSetup {
         return
     }
 
-    $sqlPath = Join-Path $root 'database_setup.sql'
+    $sqlPath = Join-Path $root 'db\database_setup.sql'
     $sql = Get-Content $sqlPath -Raw
     $sql | & $mysqlPath @mysqlArgs
     if ($LASTEXITCODE -ne 0) {
-        throw 'Fallo la importacion de database_setup.sql. Revisa MySQL y las credenciales de los archivos .env.'
+        throw 'Fallo la importacion de db\database_setup.sql. Revisa MySQL y las credenciales de los archivos .env.'
     }
 
     Write-Host 'Bases de datos, tablas y datos de prueba preparados.'
@@ -286,7 +286,7 @@ function Start-Frontend {
     param([string]$PhpPath)
 
     $port = 8080
-    $frontendPath = Join-Path $root 'frontend\frontend-restaurante'
+    $frontendPath = Join-Path $root 'frontend'
     if (Test-TcpPort -Port $port) {
         $frontendError = $null
         try {
