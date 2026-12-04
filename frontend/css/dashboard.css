@@ -307,20 +307,6 @@ body {
     background: var(--bg-tertiary);
 }
 
-.user-avatar {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, var(--accent-lime), var(--accent-purple));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-dark);
-    font-weight: 600;
-    font-size: 0.85rem;
-    flex-shrink: 0;
-}
-
 .user-details {
     flex: 1;
     min-width: 0;
@@ -1013,6 +999,70 @@ body {
     height: 20px;
     accent-color: var(--accent-lime);
     cursor: pointer;
+}
+
+.search-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.search-form input,
+.search-form select {
+    min-width: 180px;
+    padding: 12px 14px;
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    background: var(--bg-tertiary);
+    font: inherit;
+}
+
+.pedido-builder hr,
+.pedido-editor hr {
+    margin: 16px 0;
+    border: 0;
+    border-top: 1px solid var(--border-color);
+}
+
+.pedido-builder h4,
+.pedido-editor h4 {
+    margin-bottom: 12px;
+}
+
+.producto-selector {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.producto-selector select {
+    flex: 1;
+    min-width: 0;
+}
+
+.producto-selector input {
+    width: 80px;
+}
+
+.pedido-totales {
+    display: grid;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+.pedido-totales > div {
+    display: flex;
+    justify-content: space-between;
+}
+
+.pedido-totales > div:last-child {
+    font-size: 1.1rem;
 }
 
 /* ============================================

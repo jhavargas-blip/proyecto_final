@@ -56,36 +56,21 @@ class ReservasModule {
     }
 
     renderSearchForm() {
-        const container = document.getElementById('reservas-search');
-        if (!container) return;
-
-        container.innerHTML = `
-            <div class="search-form">
-                <input type="date" id="search-fecha" title="Filtrar por fecha">
-                <input type="text" id="search-cliente" placeholder="Nombre cliente" title="Buscar por nombre">
-                <select id="search-estado" title="Filtrar por estado">
-                    <option value="">Todos los estados</option>
-                    ${this.estados.map(e => `<option value="${e}">${e.charAt(0).toUpperCase() + e.slice(1)}</option>`).join('')}
-                </select>
-                <button class="btn btn-primary" id="btn-search" title="Buscar">🔍 Buscar</button>
-                <button class="btn btn-secondary" id="btn-clear-search" title="Limpiar filtros">Limpiar</button>
-            </div>
-        `;
-
-        document.getElementById('btn-search').onclick = () => this.doSearch();
-        document.getElementById('btn-clear-search').onclick = () => {
-            document.getElementById('search-fecha').value = '';
-            document.getElementById('search-cliente').value = '';
-            document.getElementById('search-estado').value = '';
-            this.load();
-        };
+        const form = document.getElementById('reservas-search');
+        if (!form || form.dataset.bound) return;
+        form.dataset.bound = 'true';
+        form.addEventListener('submit', event => {
+            event.preventDefault();
+            this.doSearch();
+        });
+        form.addEventListener('reset', () => setTimeout(() => this.load(), 0));
     }
 
     doSearch() {
         const filters = {};
-        const fecha = document.getElementById('search-fecha').value;
-        const cliente = document.getElementById('search-cliente').value;
-        const estado = document.getElementById('search-estado').value;
+        const fecha = document.getElementById('reservas-search-fecha').value;
+        const cliente = document.getElementById('reservas-search-cliente').value;
+        const estado = document.getElementById('reservas-search-estado').value;
         
         if (fecha) filters.fecha = fecha;
         if (cliente) filters.nombre_cliente = cliente;
@@ -104,20 +89,10 @@ class ReservasModule {
 
         const hoy = new Date().toISOString().split('T')[0];
 
-        const fields = [
-            { name: 'nombre_cliente', label: 'Nombre del cliente *', required: true, placeholder: 'Juan Pérez' },
-            { name: 'telefono_cliente', label: 'Teléfono *', required: true, placeholder: '300 123 4567' },
-            { name: 'cantidad_personas', label: 'Cantidad de personas *', type: 'number', required: true, value: '2', placeholder: '2' },
-            { name: 'fecha', label: 'Fecha *', type: 'date', required: true, value: hoy },
-            { name: 'hora', label: 'Hora *', type: 'time', required: true, value: '19:00' },
-            { name: 'mesa_id', label: 'Mesa *', type: 'select', required: true,
-                options: mesasDisponibles.map(m => ({ value: m.id, label: `${m.numero} (Cap: ${m.capacidad})` })) },
-            { name: 'observaciones', label: 'Observaciones', type: 'textarea', placeholder: 'Alergias, ocasión especial, etc.' }
-        ];
-
-        UI.createFormModal('Nueva Reserva', fields, async (data) => {
+        const modal = UI.createTemplateFormModal('Nueva Reserva', 'reservas-form-template', async (data) => {
             data.cantidad_personas = parseInt(data.cantidad_personas);
             data.mesa_id = parseInt(data.mesa_id);
+            delete data.estado;
             try {
                 await api.createReserva(data);
                 UI.showSuccess('Reserva creada correctamente');
@@ -126,6 +101,10 @@ class ReservasModule {
                 UI.showError(e.message);
             }
         });
+        const form = modal.querySelector('#modal-form');
+        this.populateMesaSelect(form.querySelector('[name="mesa_id"]'), mesasDisponibles);
+        form.querySelector('[name="fecha"]').value = hoy;
+        form.querySelector('[data-reserva-estado]').hidden = true;
     }
 
     openEditModal(id) {
@@ -134,20 +113,7 @@ class ReservasModule {
 
         const mesasDisponibles = this.mesas.filter(m => m.estado !== 'fuera_servicio' || m.id == reserva.mesa_id);
         
-        const fields = [
-            { name: 'nombre_cliente', label: 'Nombre del cliente *', required: true, value: reserva.nombre_cliente },
-            { name: 'telefono_cliente', label: 'Teléfono *', required: true, value: reserva.telefono_cliente },
-            { name: 'cantidad_personas', label: 'Cantidad de personas *', type: 'number', required: true, value: reserva.cantidad_personas },
-            { name: 'fecha', label: 'Fecha *', type: 'date', required: true, value: reserva.fecha },
-            { name: 'hora', label: 'Hora *', type: 'time', required: true, value: UI.formatTime(reserva.hora) },
-            { name: 'mesa_id', label: 'Mesa *', type: 'select', required: true, value: reserva.mesa_id,
-                options: mesasDisponibles.map(m => ({ value: m.id, label: `${m.numero} (Cap: ${m.capacidad})`, selected: m.id == reserva.mesa_id })) },
-            { name: 'observaciones', label: 'Observaciones', type: 'textarea', value: reserva.observaciones || '' },
-            { name: 'estado', label: 'Estado *', type: 'select', required: true, value: reserva.estado,
-                options: this.estados.map(e => ({ value: e, label: e.charAt(0).toUpperCase() + e.slice(1), selected: e === reserva.estado })) }
-        ];
-
-        UI.createFormModal('Editar Reserva', fields, async (data) => {
+        const modal = UI.createTemplateFormModal('Editar Reserva', 'reservas-form-template', async (data) => {
             data.cantidad_personas = parseInt(data.cantidad_personas);
             data.mesa_id = parseInt(data.mesa_id);
             try {
@@ -158,6 +124,22 @@ class ReservasModule {
                 UI.showError(e.message);
             }
         });
+        const form = modal.querySelector('#modal-form');
+        this.populateMesaSelect(form.querySelector('[name="mesa_id"]'), mesasDisponibles, reserva.mesa_id);
+        form.querySelector('[name="nombre_cliente"]').value = reserva.nombre_cliente;
+        form.querySelector('[name="telefono_cliente"]').value = reserva.telefono_cliente;
+        form.querySelector('[name="cantidad_personas"]').value = reserva.cantidad_personas;
+        form.querySelector('[name="fecha"]').value = reserva.fecha;
+        form.querySelector('[name="hora"]').value = UI.formatTime(reserva.hora);
+        form.querySelector('[name="observaciones"]').value = reserva.observaciones || '';
+        form.querySelector('[name="estado"]').value = reserva.estado;
+        form.querySelector('[data-reserva-estado]').hidden = false;
+    }
+
+    populateMesaSelect(select, mesas, selectedValue = '') {
+        select.innerHTML = '<option value="">Seleccionar mesa</option>' +
+            mesas.map(m => `<option value="${this.escapeHtml(m.id)}">${this.escapeHtml(m.numero)} (Cap: ${this.escapeHtml(m.capacidad)})</option>`).join('');
+        select.value = selectedValue;
     }
 
     async cancelReserva(id) {

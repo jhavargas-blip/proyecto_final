@@ -115,8 +115,41 @@ class UI {
             }
             const data = {};
             new FormData(form).forEach((v, k) => data[k] = v);
-            onSubmit(data);
+            return onSubmit(data);
         }, submitText);
+    }
+
+    static createTemplateFormModal(title, templateId, onSubmit, submitText = 'Guardar') {
+        const template = document.getElementById(templateId);
+        if (!template) {
+            throw new Error(`No se encontró la plantilla HTML "${templateId}"`);
+        }
+
+        const form = template.content.querySelector('form');
+        if (!form) {
+            throw new Error(`La plantilla HTML "${templateId}" no contiene un formulario`);
+        }
+
+        return this.createModal(title, form.outerHTML, () => {
+            const modalForm = document.querySelector('.modal-overlay.show #modal-form');
+            if (!modalForm.checkValidity()) {
+                modalForm.reportValidity();
+                return false;
+            }
+
+            const data = {};
+            new FormData(modalForm).forEach((value, key) => data[key] = value);
+            return onSubmit(data);
+        }, submitText);
+    }
+
+    static createTemplateModal(title, templateId, onConfirm, confirmText = 'Confirmar', confirmClass = 'btn-primary') {
+        const template = document.getElementById(templateId);
+        if (!template) {
+            throw new Error(`No se encontró la plantilla HTML "${templateId}"`);
+        }
+
+        return this.createModal(title, template.innerHTML, onConfirm, confirmText, confirmClass);
     }
 
     static renderFormField(field) {
@@ -154,21 +187,23 @@ class UI {
         const container = document.getElementById(containerId);
         if (!container) return;
 
+        let body = container.tBodies[0];
+        if (!body) {
+            body = container.createTBody();
+        }
+
         if (!data || data.length === 0) {
-            container.innerHTML = `
+            body.innerHTML = `<tr><td colspan="${columns.length + (actions.length ? 1 : 0)}">
                 <div class="empty-state">
                     <div class="icon">📭</div>
                     <h3>No hay datos</h3>
                     <p>No se encontraron registros</p>
                 </div>
-            `;
+            </td></tr>`;
             return;
         }
 
-        const thead = columns.map(c => `<th>${this.escapeHtml(c.label)}</th>`).join('');
-        const actionTh = actions.length ? '<th>Acciones</th>' : '';
-
-        const tbody = data.map(row => {
+        const rows = data.map(row => {
             const cells = columns.map(c => {
                 const value = c.render ? c.render(row) : this.escapeHtml(row[c.key]);
                 return `<td>${value !== null && value !== undefined ? value : '<span class="text-muted">—</span>'}</td>`;
@@ -179,14 +214,7 @@ class UI {
             return `<tr>${cells}${actionCells}</tr>`;
         }).join('');
 
-        container.innerHTML = `
-            <div class="data-table-container">
-                <table class="data-table">
-                    <thead><tr>${thead}${actionTh}</tr></thead>
-                    <tbody>${tbody}</tbody>
-                </table>
-            </div>
-        `;
+        body.innerHTML = rows;
 
         // Bind action handlers
         actions.forEach(a => {
@@ -295,6 +323,16 @@ class UI {
 
     static showLoading(container, message = 'Cargando...') {
         if (!container) return;
+        if (container instanceof HTMLTableElement) {
+            const body = container.tBodies[0] || container.createTBody();
+            body.innerHTML = `<tr><td colspan="${container.rows[0]?.cells.length || 1}">
+                <div class="loading">
+                    <div class="spinner" style="width: 40px; height: 40px; border-width: 3px;"></div>
+                    <span>${this.escapeHtml(message)}</span>
+                </div>
+            </td></tr>`;
+            return;
+        }
         container.innerHTML = `
             <div class="loading">
                 <div class="spinner" style="width: 40px; height: 40px; border-width: 3px;"></div>

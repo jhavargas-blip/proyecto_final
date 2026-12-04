@@ -34,12 +34,7 @@ class CategoriasModule {
     }
 
     openCreateModal() {
-        const fields = [
-            { name: 'nombre', label: 'Nombre *', required: true, placeholder: 'Ej: Entradas, Bebidas, Postres...' },
-            { name: 'descripcion', label: 'Descripción', type: 'textarea', placeholder: 'Descripción opcional' }
-        ];
-
-        UI.createFormModal('Nueva Categoría', fields, async (data) => {
+        UI.createTemplateFormModal('Nueva Categoría', 'categorias-form-template', async (data) => {
             try {
                 await api.createCategoria(data);
                 UI.showSuccess('Categoría creada correctamente');
@@ -54,12 +49,7 @@ class CategoriasModule {
         const categoria = this.categorias.find(c => c.id == id);
         if (!categoria) return;
 
-        const fields = [
-            { name: 'nombre', label: 'Nombre *', required: true, value: categoria.nombre },
-            { name: 'descripcion', label: 'Descripción', type: 'textarea', value: categoria.descripcion || '' }
-        ];
-
-        UI.createFormModal('Editar Categoría', fields, async (data) => {
+        const modal = UI.createTemplateFormModal('Editar Categoría', 'categorias-form-template', async (data) => {
             try {
                 await api.updateCategoria(id, data);
                 UI.showSuccess('Categoría actualizada correctamente');
@@ -68,6 +58,8 @@ class CategoriasModule {
                 UI.showError(e.message);
             }
         });
+        modal.querySelector('[name="nombre"]').value = categoria.nombre;
+        modal.querySelector('[name="descripcion"]').value = categoria.descripcion || '';
     }
 
     async deleteCategoria(id) {

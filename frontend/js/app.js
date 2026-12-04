@@ -1,5 +1,5 @@
 // ============================================
-// APP - Router SPA + Inicialización
+// APP - Inicialización y navegación entre páginas
 // ============================================
 
 class App {
@@ -12,12 +12,17 @@ class App {
     init() {
         // Detectar en qué página estamos
         const isLoginPage = window.location.pathname.includes('index.html') || window.location.pathname.endsWith('/');
-        const isDashboardPage = window.location.pathname.includes('dashboard.html');
+        const page = window.location.pathname.split('/').pop().replace(/\.html$/, '');
+        const managementPages = ['dashboard', 'mesas', 'reservas', 'categorias', 'productos', 'pedidos'];
 
         if (isLoginPage) {
             this.initLoginPage();
-        } else if (isDashboardPage) {
-            this.initDashboard();
+        } else if (managementPages.includes(page)) {
+            this.currentRoute = page;
+            this.initDashboard().catch(error => {
+                console.error('Error al inicializar el panel:', error);
+                UI.showError('No se pudo inicializar el panel: ' + error.message);
+            });
         }
     }
 
@@ -88,19 +93,16 @@ class App {
         }
     }
 
-    initDashboard() {
+    async initDashboard() {
         // Mobile menu toggle
         this.initMobileMenu();
 
         // Sidebar toggle
         this.initSidebarToggle();
 
-        // Navigation
+        // Close the mobile sidebar before navigating to another page.
         document.querySelectorAll('[data-route]').forEach(link => {
-            link.addEventListener('click', (e) => {
-                e.preventDefault();
-                this.navigate(link.dataset.route);
-                // Close sidebar on mobile after navigation
+            link.addEventListener('click', () => {
                 if (window.innerWidth <= 1024) {
                     this.closeSidebar();
                 }
@@ -198,17 +200,16 @@ class App {
         const user = window.auth?.getUser();
         const sidebarUserName = document.getElementById('sidebar-user-name');
         const sidebarUserRole = document.getElementById('sidebar-user-role');
-        const sidebarUserAvatar = document.getElementById('sidebar-user-avatar');
         
         if (user) {
             // Sidebar user info
             if (sidebarUserName) sidebarUserName.textContent = user.nombre;
             if (sidebarUserRole) sidebarUserRole.textContent = user.rol;
-            if (sidebarUserAvatar) sidebarUserAvatar.textContent = user.nombre.charAt(0).toUpperCase();
         }
         
-        const hash = window.location.hash.slice(1) || 'dashboard';
-        this.navigate(hash);
+        const currentPage = window.location.pathname.split('/').pop().replace(/\.html$/, '');
+        const legacyRoute = currentPage === 'dashboard' ? window.location.hash.slice(1) : '';
+        this.navigate(legacyRoute || currentPage || 'dashboard');
     }
 
     navigate(route) {
@@ -217,6 +218,12 @@ class App {
         
         if (route !== 'dashboard' && !window.auth?.isAuthenticated()) {
             window.location.href = 'index.html';
+            return;
+        }
+
+        const view = document.getElementById(`view-${route}`);
+        if (!view) {
+            window.location.href = `${route}.html`;
             return;
         }
 
@@ -231,14 +238,10 @@ class App {
             view.classList.remove('active');
         });
 
-        const view = document.getElementById(`view-${route}`);
-        if (view) {
-            view.style.display = 'block';
-            view.classList.add('active');
-        }
+        view.style.display = 'block';
+        view.classList.add('active');
 
         this.currentRoute = route;
-        window.location.hash = route;
 
         // Close mobile menu
         this.closeSidebar();
@@ -277,9 +280,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Handle hash changes
 window.addEventListener('hashchange', () => {
-    if (window.app && window.location.pathname.includes('dashboard.html')) {
+    if (window.app) {
         const hash = window.location.hash.slice(1);
-        if (hash) window.app.navigate(hash);
+        if (hash && hash !== window.app.currentRoute) window.app.navigate(hash);
     }
 });
 

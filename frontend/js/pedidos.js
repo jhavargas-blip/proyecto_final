@@ -58,39 +58,29 @@ class PedidosModule {
     }
 
     renderSearchForm() {
-        const container = document.getElementById('pedidos-search');
-        if (!container) return;
+        const form = document.getElementById('pedidos-search');
+        const mesaSelect = document.getElementById('pedidos-search-mesa');
+        if (!form || !mesaSelect) return;
 
-        container.innerHTML = `
-            <div class="search-form">
-                <select id="search-estado" title="Filtrar por estado">
-                    <option value="">Todos los estados</option>
-                    ${this.estados.map(e => `<option value="${e}">${e.charAt(0).toUpperCase() + e.slice(1).replace('_', ' ')}</option>`).join('')}
-                </select>
-                <select id="search-mesa" title="Filtrar por mesa">
-                    <option value="">Todas las mesas</option>
-                    ${this.mesas.map(m => `<option value="${this.escapeHtml(m.id)}">${this.escapeHtml(m.numero)}</option>`).join('')}
-                </select>
-                <input type="date" id="search-fecha" placeholder="Fecha" title="Filtrar por fecha">
-                <button class="btn btn-primary" id="btn-search">🔍 Buscar</button>
-                <button class="btn btn-secondary" id="btn-clear-search">Limpiar</button>
-            </div>
-        `;
+        const selectedMesa = mesaSelect.value;
+        mesaSelect.innerHTML = '<option value="">Todas las mesas</option>' +
+            this.mesas.map(m => `<option value="${this.escapeHtml(m.id)}">${this.escapeHtml(m.numero)}</option>`).join('');
+        mesaSelect.value = selectedMesa;
 
-        document.getElementById('btn-search').onclick = () => this.doSearch();
-        document.getElementById('btn-clear-search').onclick = () => {
-            document.getElementById('search-estado').value = '';
-            document.getElementById('search-mesa').value = '';
-            document.getElementById('search-fecha').value = '';
-            this.load();
-        };
+        if (form.dataset.bound) return;
+        form.dataset.bound = 'true';
+        form.addEventListener('submit', event => {
+            event.preventDefault();
+            this.doSearch();
+        });
+        form.addEventListener('reset', () => setTimeout(() => this.load(), 0));
     }
 
     doSearch() {
         const filters = {};
-        const estado = document.getElementById('search-estado').value;
-        const mesa_id = document.getElementById('search-mesa').value;
-        const fecha = document.getElementById('search-fecha').value;
+        const estado = document.getElementById('pedidos-search-estado').value;
+        const mesa_id = document.getElementById('pedidos-search-mesa').value;
+        const fecha = document.getElementById('pedidos-search-fecha').value;
         
         if (estado) filters.estado = estado;
         if (mesa_id) filters.mesa_id = parseInt(mesa_id);
@@ -124,55 +114,11 @@ class PedidosModule {
         const mesasOcupadas = this.mesas.filter(m => m.estado !== 'disponible');
         const productosDisponibles = this.productos.filter(p => p.disponible);
 
-        const content = `
-            <div class="pedido-builder">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Mesa *</label>
-                        <select id="builder-mesa_id" required>
-                            <option value="">Seleccionar mesa</option>
-                            ${mesasOcupadas.map(m => `<option value="${this.escapeHtml(m.id)}" ${m.id == pedidoData.mesa_id ? 'selected' : ''}>${this.escapeHtml(m.numero)} (${this.escapeHtml(m.estado)})</option>`).join('')}
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Fecha *</label>
-                        <input type="date" id="builder-fecha" required value="${pedidoData.fecha}">
-                    </div>
-                    <div class="form-group">
-                        <label>Hora *</label>
-                        <input type="time" id="builder-hora" required value="${pedidoData.hora}">
-                    </div>
-                </div>
-                
-                <hr style="margin: 16px 0;">
-                <h4 style="margin-bottom: 12px;">Productos del Pedido</h4>
-                <div id="pedido-detalles-list" class="pedido-detalles"></div>
-                
-                <div class="producto-selector">
-                    <select id="add-producto-select" style="flex: 1;">
-                        <option value="">Seleccionar producto</option>
-                        ${productosDisponibles.map(p => 
-                                `<option value="${this.escapeHtml(p.id)}" data-precio="${this.escapeHtml(p.precio)}" data-nombre="${this.escapeHtml(p.nombre)}">${this.escapeHtml(p.nombre)} - ${UI.formatCurrency(p.precio)}</option>`
-                        ).join('')}
-                    </select>
-                    <input type="number" id="add-cantidad" value="1" min="1" max="99" style="width: 80px;" title="Cantidad">
-                    <button class="btn btn-primary btn-sm" id="btn-add-producto">Agregar</button>
-                </div>
-                
-                <div class="pedido-totales" style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #e1e8ed; text-align: right;">
-                    <div style="display: flex; justify-content: space-between; margin: 8px 0;">
-                        <span>Subtotal:</span>
-                        <strong class="currency" id="pedido-subtotal">$0</strong>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; margin: 8px 0; font-size: 1.1rem;">
-                        <span>Total:</span>
-                        <strong class="currency" id="pedido-total">$0</strong>
-                    </div>
-                </div>
-            </div>
-        `;
-
-        UI.createModal('Nuevo Pedido', content, async () => {
+        const modal = UI.createTemplateModal('Nuevo Pedido', 'pedido-builder-template', async () => {
+            const requiredFields = modal.querySelectorAll('[required]');
+            for (const field of requiredFields) {
+                if (!field.reportValidity()) return false;
+            }
             const detalles = this.getDetallesFromBuilder();
             if (detalles.length === 0) {
                 UI.showWarning('Debe agregar al menos un producto');
@@ -180,9 +126,9 @@ class PedidosModule {
             }
 
             const data = {
-                mesa_id: parseInt(document.getElementById('builder-mesa_id').value),
-                fecha: document.getElementById('builder-fecha').value,
-                hora: document.getElementById('builder-hora').value,
+                mesa_id: parseInt(modal.querySelector('#builder-mesa_id').value),
+                fecha: modal.querySelector('#builder-fecha').value,
+                hora: modal.querySelector('#builder-hora').value,
                 productos: detalles
             };
 
@@ -197,14 +143,23 @@ class PedidosModule {
             }
         }, 'Crear Pedido');
 
-        // Setup events after modal renders
-        setTimeout(() => this.setupBuilderEvents(), 100);
+        const mesaSelect = modal.querySelector('#builder-mesa_id');
+        mesaSelect.innerHTML += mesasOcupadas.map(m =>
+            `<option value="${this.escapeHtml(m.id)}">${this.escapeHtml(m.numero)} (${this.escapeHtml(m.estado)})</option>`
+        ).join('');
+        mesaSelect.value = pedidoData.mesa_id;
+        modal.querySelector('#builder-fecha').value = pedidoData.fecha;
+        modal.querySelector('#builder-hora').value = pedidoData.hora;
+        modal.querySelector('#add-producto-select').innerHTML += productosDisponibles.map(p =>
+            `<option value="${this.escapeHtml(p.id)}" data-precio="${this.escapeHtml(p.precio)}" data-nombre="${this.escapeHtml(p.nombre)}">${this.escapeHtml(p.nombre)} - ${UI.formatCurrency(p.precio)}</option>`
+        ).join('');
+        this.setupBuilderEvents(modal);
     }
 
-    setupBuilderEvents() {
-        const select = document.getElementById('add-producto-select');
-        const cantidad = document.getElementById('add-cantidad');
-        const btnAdd = document.getElementById('btn-add-producto');
+    setupBuilderEvents(modal) {
+        const select = modal.querySelector('#add-producto-select');
+        const cantidad = modal.querySelector('#add-cantidad');
+        const btnAdd = modal.querySelector('#btn-add-producto');
 
         if (!btnAdd) return;
 
@@ -288,60 +243,15 @@ class PedidosModule {
         const mesasOcupadas = this.mesas.filter(m => m.estado !== 'disponible' || m.id == pedido.mesa_id);
         const productosDisponibles = this.productos.filter(p => p.disponible);
 
-        const content = `
-            <div class="pedido-editor">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Mesa *</label>
-                        <select id="edit-mesa_id" required>
-                            ${mesasOcupadas.map(m => `<option value="${this.escapeHtml(m.id)}" ${m.id == pedido.mesa_id ? 'selected' : ''}>${this.escapeHtml(m.numero)} (${this.escapeHtml(m.estado)})</option>`).join('')}
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Fecha *</label>
-                        <input type="date" id="edit-fecha" required value="${pedido.fecha}">
-                    </div>
-                    <div class="form-group">
-                        <label>Hora *</label>
-                        <input type="time" id="edit-hora" required value="${UI.formatTime(pedido.hora)}">
-                    </div>
-                </div>
-                
-                <hr style="margin: 16px 0;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                    <h4 style="margin: 0;">Productos del Pedido</h4>
-                </div>
-                <div id="edit-detalles-list" class="pedido-detalles"></div>
-                
-                <div class="producto-selector">
-                    <select id="edit-add-producto-select" style="flex: 1;">
-                        <option value="">Agregar producto</option>
-                        ${productosDisponibles.map(p => 
-                            `<option value="${this.escapeHtml(p.id)}" data-precio="${this.escapeHtml(p.precio)}" data-nombre="${this.escapeHtml(p.nombre)}">${this.escapeHtml(p.nombre)} - ${UI.formatCurrency(p.precio)}</option>`
-                        ).join('')}
-                    </select>
-                    <input type="number" id="edit-add-cantidad" value="1" min="1" max="99" style="width: 80px;">
-                    <button class="btn btn-primary btn-sm" id="edit-btn-add-producto">Agregar</button>
-                </div>
-                
-                <div class="pedido-totales" style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #e1e8ed; text-align: right;">
-                    <div style="display: flex; justify-content: space-between; margin: 8px 0;">
-                        <span>Subtotal:</span>
-                        <strong class="currency" id="edit-pedido-subtotal">$0</strong>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; margin: 8px 0; font-size: 1.1rem;">
-                        <span>Total:</span>
-                        <strong class="currency" id="edit-pedido-total">$0</strong>
-                    </div>
-                </div>
-            </div>
-        `;
-
-        UI.createModal(`Editar Pedido #${id}`, content, async () => {
+        const modal = UI.createTemplateModal(`Editar Pedido #${id}`, 'pedido-editor-template', async () => {
+            const requiredFields = modal.querySelectorAll('[required]');
+            for (const field of requiredFields) {
+                if (!field.reportValidity()) return false;
+            }
             const data = {
-                mesa_id: parseInt(document.getElementById('edit-mesa_id').value),
-                fecha: document.getElementById('edit-fecha').value,
-                hora: document.getElementById('edit-hora').value
+                mesa_id: parseInt(modal.querySelector('#edit-mesa_id').value),
+                fecha: modal.querySelector('#edit-fecha').value,
+                hora: modal.querySelector('#edit-hora').value
             };
 
             try {
@@ -355,36 +265,43 @@ class PedidosModule {
             }
         }, 'Guardar Cambios');
 
-        // Render existing details
-        setTimeout(() => {
-            const container = document.getElementById('edit-detalles-list');
-            if (pedido.detalles) {
-                pedido.detalles.forEach(d => this.renderEditDetalle(d));
-            }
-            this.updateEditTotals();
+        const mesaSelect = modal.querySelector('#edit-mesa_id');
+        mesaSelect.innerHTML += mesasOcupadas.map(m =>
+            `<option value="${this.escapeHtml(m.id)}">${this.escapeHtml(m.numero)} (${this.escapeHtml(m.estado)})</option>`
+        ).join('');
+        mesaSelect.value = pedido.mesa_id;
+        modal.querySelector('#edit-fecha').value = pedido.fecha;
+        modal.querySelector('#edit-hora').value = UI.formatTime(pedido.hora);
+        modal.querySelector('#edit-add-producto-select').innerHTML += productosDisponibles.map(p =>
+            `<option value="${this.escapeHtml(p.id)}" data-precio="${this.escapeHtml(p.precio)}" data-nombre="${this.escapeHtml(p.nombre)}">${this.escapeHtml(p.nombre)} - ${UI.formatCurrency(p.precio)}</option>`
+        ).join('');
 
-            document.getElementById('edit-btn-add-producto').onclick = async () => {
-                const select = document.getElementById('edit-add-producto-select');
-                const option = select.options[select.selectedIndex];
-                if (!option.value) return;
-                try {
-                    await api.addProductoToPedido(id, {
-                        producto_id: parseInt(option.value),
-                        nombre_producto: option.dataset.nombre,
-                        precio_unitario: parseFloat(option.dataset.precio),
-                        cantidad: parseInt(document.getElementById('edit-add-cantidad').value)
-                    });
-                    const updatedPedido = await api.getPedido(id);
-                    const detallesContainer = document.getElementById('edit-detalles-list');
-                    detallesContainer.innerHTML = '';
-                    updatedPedido.detalles.forEach(detalle => this.renderEditDetalle(detalle));
-                    this.updateEditTotals();
-                    document.getElementById('edit-add-cantidad').value = 1;
-                } catch (e) {
-                    UI.showError(e.message);
-                }
-            };
-        }, 100);
+        if (pedido.detalles) {
+            pedido.detalles.forEach(detalle => this.renderEditDetalle(detalle));
+        }
+        this.updateEditTotals();
+
+        modal.querySelector('#edit-btn-add-producto').onclick = async () => {
+            const select = modal.querySelector('#edit-add-producto-select');
+            const option = select.options[select.selectedIndex];
+            if (!option.value) return;
+            try {
+                await api.addProductoToPedido(id, {
+                    producto_id: parseInt(option.value),
+                    nombre_producto: option.dataset.nombre,
+                    precio_unitario: parseFloat(option.dataset.precio),
+                    cantidad: parseInt(modal.querySelector('#edit-add-cantidad').value)
+                });
+                const updatedPedido = await api.getPedido(id);
+                const detallesContainer = modal.querySelector('#edit-detalles-list');
+                detallesContainer.innerHTML = '';
+                updatedPedido.detalles.forEach(detalle => this.renderEditDetalle(detalle));
+                this.updateEditTotals();
+                modal.querySelector('#edit-add-cantidad').value = 1;
+            } catch (e) {
+                UI.showError(e.message);
+            }
+        };
     }
 
     renderEditDetalle(detalle) {
@@ -479,12 +396,7 @@ class PedidosModule {
         const pedido = this.pedidos.find(p => p.id == id);
         if (!pedido) return;
 
-        const fields = [
-            { name: 'estado', label: 'Nuevo estado', type: 'select', required: true, value: pedido.estado,
-                options: this.estados.map(e => ({ value: e, label: e.charAt(0).toUpperCase() + e.slice(1).replace('_', ' '), selected: e === pedido.estado })) }
-        ];
-
-        UI.createFormModal(`Cambiar Estado: Pedido #${id}`, fields, async (data) => {
+        const modal = UI.createTemplateFormModal(`Cambiar Estado: Pedido #${id}`, 'pedido-estado-template', async (data) => {
             try {
                 await api.changePedidoState(id, data.estado);
                 UI.showSuccess('Estado actualizado correctamente');
@@ -493,6 +405,7 @@ class PedidosModule {
                 UI.showError(e.message);
             }
         });
+        modal.querySelector('[name="estado"]').value = pedido.estado;
     }
 
     async deletePedido(id) {

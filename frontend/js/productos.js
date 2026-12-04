@@ -52,40 +52,29 @@ class ProductosModule {
     }
 
     renderSearchForm() {
-        const container = document.getElementById('productos-search');
-        if (!container) return;
+        const form = document.getElementById('productos-search');
+        const categorySelect = document.getElementById('productos-search-categoria');
+        if (!form || !categorySelect) return;
 
-        container.innerHTML = `
-            <div class="search-form">
-                <input type="text" id="search-nombre" placeholder="Nombre del producto" title="Buscar por nombre">
-                <select id="search-categoria" title="Filtrar por categoría">
-                    <option value="">Todas las categorías</option>
-                    ${this.categorias.map(c => `<option value="${c.id}">${this.escapeHtml(c.nombre)}</option>`).join('')}
-                </select>
-                <select id="search-disponible" title="Filtrar por disponibilidad">
-                    <option value="">Todos</option>
-                    <option value="true">Disponibles</option>
-                    <option value="false">No disponibles</option>
-                </select>
-                <button class="btn btn-primary" id="btn-search">🔍 Buscar</button>
-                <button class="btn btn-secondary" id="btn-clear-search">Limpiar</button>
-            </div>
-        `;
+        const selectedCategory = categorySelect.value;
+        categorySelect.innerHTML = '<option value="">Todas las categorías</option>' +
+            this.categorias.map(c => `<option value="${this.escapeHtml(c.id)}">${this.escapeHtml(c.nombre)}</option>`).join('');
+        categorySelect.value = selectedCategory;
 
-        document.getElementById('btn-search').onclick = () => this.doSearch();
-        document.getElementById('btn-clear-search').onclick = () => {
-            document.getElementById('search-nombre').value = '';
-            document.getElementById('search-categoria').value = '';
-            document.getElementById('search-disponible').value = '';
-            this.load();
-        };
+        if (form.dataset.bound) return;
+        form.dataset.bound = 'true';
+        form.addEventListener('submit', event => {
+            event.preventDefault();
+            this.doSearch();
+        });
+        form.addEventListener('reset', () => setTimeout(() => this.load(), 0));
     }
 
     doSearch() {
         const filters = {};
-        const nombre = document.getElementById('search-nombre').value;
-        const categoria_id = document.getElementById('search-categoria').value;
-        const disponible = document.getElementById('search-disponible').value;
+        const nombre = document.getElementById('productos-search-nombre').value;
+        const categoria_id = document.getElementById('productos-search-categoria').value;
+        const disponible = document.getElementById('productos-search-disponible').value;
         
         if (nombre) filters.nombre = nombre;
         if (categoria_id) filters.categoria_id = parseInt(categoria_id);
@@ -100,19 +89,10 @@ class ProductosModule {
             return;
         }
 
-        const fields = [
-            { name: 'nombre', label: 'Nombre *', required: true, placeholder: 'Ej: Pizza Margarita' },
-            { name: 'descripcion', label: 'Descripción', type: 'textarea', placeholder: 'Ingredientes, detalles...' },
-            { name: 'precio', label: 'Precio *', type: 'number', step: '100', required: true, placeholder: '25000', value: '0' },
-            { name: 'categoria_id', label: 'Categoría *', type: 'select', required: true,
-                options: this.categorias.map(c => ({ value: c.id, label: c.nombre })) },
-            { name: 'disponible', label: 'Disponible', type: 'checkbox', value: true }
-        ];
-
-        UI.createFormModal('Nuevo Producto', fields, async (data) => {
+        const modal = UI.createTemplateFormModal('Nuevo Producto', 'productos-form-template', async (data) => {
             data.precio = parseFloat(data.precio);
             data.categoria_id = parseInt(data.categoria_id);
-            data.disponible = data.disponible === 'on' || data.disponible === true;
+            data.disponible = modal.querySelector('[name="disponible"]').checked;
             try {
                 await api.createProducto(data);
                 UI.showSuccess('Producto creado correctamente');
@@ -121,25 +101,17 @@ class ProductosModule {
                 UI.showError(e.message);
             }
         });
+        this.populateCategorySelect(modal.querySelector('[name="categoria_id"]'));
     }
 
     openEditModal(id) {
         const producto = this.productos.find(p => p.id == id);
         if (!producto) return;
 
-        const fields = [
-            { name: 'nombre', label: 'Nombre *', required: true, value: producto.nombre },
-            { name: 'descripcion', label: 'Descripción', type: 'textarea', value: producto.descripcion || '' },
-            { name: 'precio', label: 'Precio *', type: 'number', step: '100', required: true, value: producto.precio },
-            { name: 'categoria_id', label: 'Categoría *', type: 'select', required: true, value: producto.categoria_id,
-                options: this.categorias.map(c => ({ value: c.id, label: c.nombre, selected: c.id == producto.categoria_id })) },
-            { name: 'disponible', label: 'Disponible', type: 'checkbox', value: producto.disponible }
-        ];
-
-        UI.createFormModal('Editar Producto', fields, async (data) => {
+        const modal = UI.createTemplateFormModal('Editar Producto', 'productos-form-template', async (data) => {
             data.precio = parseFloat(data.precio);
             data.categoria_id = parseInt(data.categoria_id);
-            data.disponible = data.disponible === 'on' || data.disponible === true;
+            data.disponible = modal.querySelector('[name="disponible"]').checked;
             try {
                 await api.updateProducto(id, data);
                 UI.showSuccess('Producto actualizado correctamente');
@@ -148,6 +120,18 @@ class ProductosModule {
                 UI.showError(e.message);
             }
         });
+        const form = modal.querySelector('#modal-form');
+        this.populateCategorySelect(form.querySelector('[name="categoria_id"]'), producto.categoria_id);
+        form.querySelector('[name="nombre"]').value = producto.nombre;
+        form.querySelector('[name="descripcion"]').value = producto.descripcion || '';
+        form.querySelector('[name="precio"]').value = producto.precio;
+        form.querySelector('[name="disponible"]').checked = Boolean(producto.disponible);
+    }
+
+    populateCategorySelect(select, selectedValue = '') {
+        select.innerHTML = '<option value="">Seleccionar categoría</option>' +
+            this.categorias.map(c => `<option value="${this.escapeHtml(c.id)}">${this.escapeHtml(c.nombre)}</option>`).join('');
+        select.value = selectedValue;
     }
 
     async deleteProducto(id) {

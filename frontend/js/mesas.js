@@ -37,14 +37,7 @@ class MesasModule {
     }
 
     openCreateModal() {
-        const fields = [
-            { name: 'numero', label: 'Número / Nombre', required: true, placeholder: 'Ej: MESA-5' },
-            { name: 'capacidad', label: 'Capacidad', type: 'number', required: true, placeholder: '4', value: '4' },
-            { name: 'estado', label: 'Estado inicial', type: 'select', required: true, value: 'disponible',
-                options: this.estados.map(e => ({ value: e, label: e.charAt(0).toUpperCase() + e.slice(1) })) }
-        ];
-
-        UI.createFormModal('Nueva Mesa', fields, async (data) => {
+        const modal = UI.createTemplateFormModal('Nueva Mesa', 'mesas-form-template', async (data) => {
             data.capacidad = parseInt(data.capacidad);
             try {
                 await api.createMesa(data);
@@ -54,20 +47,14 @@ class MesasModule {
                 UI.showError(e.message);
             }
         });
+        modal.querySelector('[name="estado"]').value = 'disponible';
     }
 
     openEditModal(id) {
         const mesa = this.mesas.find(m => m.id == id);
         if (!mesa) return;
 
-        const fields = [
-            { name: 'numero', label: 'Número / Nombre', required: true, value: mesa.numero },
-            { name: 'capacidad', label: 'Capacidad', type: 'number', required: true, value: mesa.capacidad },
-            { name: 'estado', label: 'Estado', type: 'select', required: true, value: mesa.estado,
-                options: this.estados.map(e => ({ value: e, label: e.charAt(0).toUpperCase() + e.slice(1), selected: e === mesa.estado })) }
-        ];
-
-        UI.createFormModal('Editar Mesa', fields, async (data) => {
+        const modal = UI.createTemplateFormModal('Editar Mesa', 'mesas-form-template', async (data) => {
             data.capacidad = parseInt(data.capacidad);
             try {
                 await api.updateMesa(id, data);
@@ -77,18 +64,16 @@ class MesasModule {
                 UI.showError(e.message);
             }
         });
+        modal.querySelector('[name="numero"]').value = mesa.numero;
+        modal.querySelector('[name="capacidad"]').value = mesa.capacidad;
+        modal.querySelector('[name="estado"]').value = mesa.estado;
     }
 
     openStateModal(id) {
         const mesa = this.mesas.find(m => m.id == id);
         if (!mesa) return;
 
-        const fields = [
-            { name: 'estado', label: 'Nuevo estado', type: 'select', required: true, value: mesa.estado,
-                options: this.estados.map(e => ({ value: e, label: e.charAt(0).toUpperCase() + e.slice(1), selected: e === mesa.estado })) }
-        ];
-
-        UI.createFormModal(`Cambiar Estado: ${mesa.numero}`, fields, async (data) => {
+        const modal = UI.createTemplateFormModal(`Cambiar Estado: ${mesa.numero}`, 'mesas-state-form-template', async (data) => {
             try {
                 await api.changeMesaState(id, data.estado);
                 UI.showSuccess('Estado actualizado correctamente');
@@ -97,6 +82,7 @@ class MesasModule {
                 UI.showError(e.message);
             }
         }, 'Cambiar');
+        modal.querySelector('[name="estado"]').value = mesa.estado;
     }
 
     async deleteMesa(id) {

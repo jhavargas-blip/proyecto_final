@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yad - Gestión de Pedidos</title>
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+    <header class="top-header">
+        <div class="header-left">
+                <span class="logo-text">Yad</span>
+            </a>
+        </div>
+        <div class="header-center"><h1 class="page-title" id="page-title">Gestión de Pedidos</h1></div>
+    </header>
+    <div class="app-container">
+        <aside class="sidebar" id="sidebar">
+            <nav class="sidebar-nav">
+                <ul class="nav-list">
+                    <li><a href="dashboard.html" data-route="dashboard" class="nav-link"><span class="nav-icon">D</span><span>Dashboard</span></a></li>
+                    <li><a href="mesas.html" data-route="mesas" class="nav-link"><span class="nav-icon">M</span><span>Mesas</span></a></li>
+                    <li><a href="reservas.html" data-route="reservas" class="nav-link"><span class="nav-icon">R</span><span>Reservas</span></a></li>
+                    <li><a href="pedidos.html" data-route="pedidos" class="nav-link active"><span class="nav-icon">P</span><span>Pedidos</span></a></li>
+                    <li><a href="productos.html" data-route="productos" class="nav-link"><span class="nav-icon">P</span><span>Productos</span></a></li>
+                    <li><a href="categorias.html" data-route="categorias" class="nav-link"><span class="nav-icon">C</span><span>Categorías</span></a></li>
+                </ul>
+                <div class="sidebar-footer">
+                    <div class="user-profile">
+                        <div class="user-details">
+                            <span class="user-name" id="sidebar-user-name"></span>
+                            <span class="user-role" id="sidebar-user-role"></span>
+                        </div>
+                    </div>
+                    <button id="btn-logout-sidebar" class="btn-logout-sidebar">Cerrar sesión</button>
+                </div>
+            </nav>
+        </aside>
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+        <main class="main-content" id="main-content">
+            <section id="view-pedidos" class="view active">
+                <header class="view-header">
+                    <h2>Gestión de Pedidos</h2>
+                    <button class="btn btn-primary" id="btn-create-pedido">+ Nuevo Pedido</button>
+                </header>
+                <form class="search-form" id="pedidos-search">
+                    <select id="pedidos-search-estado" title="Filtrar por estado">
+                        <option value="">Todos los estados</option>
+                        <option value="pendiente">Pendiente</option>
+                        <option value="en_preparacion">En preparación</option>
+                        <option value="entregado">Entregado</option>
+                        <option value="pagado">Pagado</option>
+                        <option value="cancelado">Cancelado</option>
+                    </select>
+                    <select id="pedidos-search-mesa" title="Filtrar por mesa"><option value="">Todas las mesas</option></select>
+                    <input type="date" id="pedidos-search-fecha" title="Filtrar por fecha">
+                    <button class="btn btn-primary" type="submit">Buscar</button>
+                    <button class="btn btn-secondary" type="reset">Limpiar</button>
+                </form>
+                <div class="table-container">
+                    <table class="data-table" id="pedidos-table">
+                        <thead><tr><th>ID</th><th>Mesa</th><th>Fecha</th><th>Hora</th><th>Total</th><th>Estado</th><th>Productos</th><th>Acciones</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+    <template id="pedido-builder-template">
+        <div class="pedido-builder">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="builder-mesa_id">Mesa *</label>
+                    <select id="builder-mesa_id" required><option value="">Seleccionar mesa</option></select>
+                </div>
+                <div class="form-group">
+                    <label for="builder-fecha">Fecha *</label>
+                    <input type="date" id="builder-fecha" required>
+                </div>
+                <div class="form-group">
+                    <label for="builder-hora">Hora *</label>
+                    <input type="time" id="builder-hora" required>
+                </div>
+            </div>
+            <hr>
+            <h4>Productos del Pedido</h4>
+            <div id="pedido-detalles-list" class="pedido-detalles"></div>
+            <div class="producto-selector">
+                <select id="add-producto-select"><option value="">Seleccionar producto</option></select>
+                <input type="number" id="add-cantidad" value="1" min="1" max="99" title="Cantidad">
+                <button class="btn btn-primary btn-sm" type="button" id="btn-add-producto">Agregar</button>
+            </div>
+            <div class="pedido-totales">
+                <div><span>Subtotal:</span><strong id="pedido-subtotal">$0</strong></div>
+                <div><span>Total:</span><strong id="pedido-total">$0</strong></div>
+            </div>
+        </div>
+    </template>
+    <template id="pedido-editor-template">
+        <div class="pedido-editor">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="edit-mesa_id">Mesa *</label>
+                    <select id="edit-mesa_id" required><option value="">Seleccionar mesa</option></select>
+                </div>
+                <div class="form-group">
+                    <label for="edit-fecha">Fecha *</label>
+                    <input type="date" id="edit-fecha" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-hora">Hora *</label>
+                    <input type="time" id="edit-hora" required>
+                </div>
+            </div>
+            <hr>
+            <h4>Productos del Pedido</h4>
+            <div id="edit-detalles-list" class="pedido-detalles"></div>
+            <div class="producto-selector">
+                <select id="edit-add-producto-select"><option value="">Agregar producto</option></select>
+                <input type="number" id="edit-add-cantidad" value="1" min="1" max="99" title="Cantidad">
+                <button class="btn btn-primary btn-sm" type="button" id="edit-btn-add-producto">Agregar</button>
+            </div>
+            <div class="pedido-totales">
+                <div><span>Subtotal:</span><strong id="edit-pedido-subtotal">$0</strong></div>
+                <div><span>Total:</span><strong id="edit-pedido-total">$0</strong></div>
+            </div>
+        </div>
+    </template>
+    <template id="pedido-estado-template">
+        <form id="modal-form" novalidate>
+            <div class="form-group">
+                <label for="pedido-estado">Nuevo estado</label>
+                <select id="pedido-estado" name="estado" required>
+                    <option value="pendiente">Pendiente</option>
+                    <option value="en_preparacion">En preparación</option>
+                    <option value="entregado">Entregado</option>
+                    <option value="pagado">Pagado</option>
+                    <option value="cancelado">Cancelado</option>
+                </select>
+            </div>
+        </form>
+    </template>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/mesas.js"></script>
+    <script src="js/reservas.js"></script>
+    <script src="js/categorias.js"></script>
+    <script src="js/productos.js"></script>
+    <script src="js/pedidos.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

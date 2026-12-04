@@ -10,13 +10,6 @@
     <!-- Top Header -->
     <header class="top-header">
         <div class="header-left">
-            <a href="#" data-route="dashboard" class="logo-link" title="Ir al dashboard">
-                <span class="logo-icon">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
-                        <path d="M2 17l10 5 10-5"></path>
-                        <path d="M2 12l10 5 10-5"></path>
-                    </svg>
                 </span>
                 <span class="logo-text">Yad</span>
             </a>
@@ -35,7 +28,7 @@
             <nav class="sidebar-nav">
                 <ul class="nav-list">
                     <li>
-                        <a href="#" data-route="dashboard" class="nav-link active">
+                        <a href="dashboard.html" data-route="dashboard" class="nav-link active">
                             <span class="nav-icon">
                                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <rect x="3" y="3" width="7" height="7" rx="1"></rect>
@@ -48,7 +41,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="#" data-route="mesas" class="nav-link">
+                        <a href="mesas.html" data-route="mesas" class="nav-link">
                             <span class="nav-icon">
                                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <rect x="2" y="4" width="20" height="16" rx="2"></rect>
@@ -59,7 +52,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="#" data-route="reservas" class="nav-link">
+                        <a href="reservas.html" data-route="reservas" class="nav-link">
                             <span class="nav-icon">
                                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
@@ -72,7 +65,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="#" data-route="pedidos" class="nav-link">
+                        <a href="pedidos.html" data-route="pedidos" class="nav-link">
                             <span class="nav-icon">
                                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M16 11V7a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v14"></path>
@@ -86,7 +79,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="#" data-route="productos" class="nav-link">
+                        <a href="productos.html" data-route="productos" class="nav-link">
                             <span class="nav-icon">
                                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <circle cx="8" cy="21" r="2"></circle>
@@ -98,7 +91,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="#" data-route="categorias" class="nav-link">
+                        <a href="categorias.html" data-route="categorias" class="nav-link">
                             <span class="nav-icon">
                                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M4 8V4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"></path>
@@ -113,7 +106,6 @@
             
             <div class="sidebar-footer">
                 <div class="user-profile">
-                    <div class="user-avatar" id="sidebar-user-avatar"></div>
                     <div class="user-details">
                         <span class="user-name" id="sidebar-user-name"></span>
                         <span class="user-role" id="sidebar-user-role"></span>
@@ -129,9 +121,6 @@
                 </button>
             </nav>
         </aside>
-
-        <!-- Overlay para sidebar en móvil -->
-        <div class="sidebar-overlay" id="sidebar-overlay"></div>
 
         <!-- Contenido principal -->
         <main class="main-content" id="main-content">
@@ -176,7 +165,7 @@
                             </div>
                         </div>
                         <div class="card-actions">
-                            <a href="#" data-route="mesas" class="btn btn-primary btn-sm">Gestionar</a>
+                            <a href="mesas.html" data-route="mesas" class="btn btn-primary btn-sm">Gestionar</a>
                         </div>
                     </div>
 
@@ -201,7 +190,7 @@
                             </div>
                         </div>
                         <div class="card-actions">
-                            <a href="#" data-route="reservas" class="btn btn-warning btn-sm">Gestionar</a>
+                            <a href="reservas.html" data-route="reservas" class="btn btn-warning btn-sm">Gestionar</a>
                         </div>
                     </div>
 
@@ -226,7 +215,7 @@
                             </div>
                         </div>
                         <div class="card-actions">
-                            <a href="#" data-route="productos" class="btn btn-success btn-sm">Gestionar</a>
+                            <a href="productos.html" data-route="productos" class="btn btn-success btn-sm">Gestionar</a>
                         </div>
                     </div>
 
@@ -251,84 +240,12 @@
                             </div>
                         </div>
                         <div class="card-actions">
-                            <a href="#" data-route="pedidos" class="btn btn-danger btn-sm">Gestionar</a>
+                            <a href="pedidos.html" data-route="pedidos" class="btn btn-danger btn-sm">Gestionar</a>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- Mesas View -->
-            <section id="view-mesas" class="view">
-                <header class="view-header">
-                    <h2>Gestión de Mesas</h2>
-                    <button class="btn btn-primary" id="btn-create-mesa">+ Nueva Mesa</button>
-                </header>
-                <div class="table-container">
-                    <table class="data-table" id="mesas-table">
-                        <thead><tr><th>Número</th><th>Capacidad</th><th>Estado</th><th>Acciones</th></tr></thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- Reservas View -->
-            <section id="view-reservas" class="view">
-                <header class="view-header">
-                    <h2>Gestión de Reservas</h2>
-                    <button class="btn btn-primary" id="btn-create-reserva">+ Nueva Reserva</button>
-                </header>
-                <div id="reservas-search"></div>
-                <div class="table-container">
-                    <table class="data-table" id="reservas-table">
-                        <thead><tr><th>ID</th><th>Cliente</th><th>Teléfono</th><th>Personas</th><th>Fecha</th><th>Hora</th><th>Mesa</th><th>Estado</th><th>Acciones</th></tr></thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- Pedidos View -->
-            <section id="view-pedidos" class="view">
-                <header class="view-header">
-                    <h2>Gestión de Pedidos</h2>
-                    <button class="btn btn-primary" id="btn-create-pedido">+ Nuevo Pedido</button>
-                </header>
-                <div id="pedidos-search"></div>
-                <div class="table-container">
-                    <table class="data-table" id="pedidos-table">
-                        <thead><tr><th>ID</th><th>Mesa</th><th>Fecha</th><th>Hora</th><th>Total</th><th>Estado</th><th>Productos</th><th>Acciones</th></tr></thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- Productos View -->
-            <section id="view-productos" class="view">
-                <header class="view-header">
-                    <h2>Gestión de Productos</h2>
-                    <button class="btn btn-primary" id="btn-create-producto">+ Nuevo Producto</button>
-                </header>
-                <div id="productos-search"></div>
-                <div class="table-container">
-                    <table class="data-table" id="productos-table">
-                        <thead><tr><th>Nombre</th><th>Categoría</th><th>Precio</th><th>Disponible</th><th>Acciones</th></tr></thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- Categorías View -->
-            <section id="view-categorias" class="view">
-                <header class="view-header">
-                    <h2>Gestión de Categorías</h2>
-                    <button class="btn btn-primary" id="btn-create-categoria">+ Nueva Categoría</button>
-                </header>
-                <div class="table-container">
-                    <table class="data-table" id="categorias-table">
-                        <thead><tr><th>Nombre</th><th>Descripción</th><th>Productos</th><th>Acciones</th></tr></thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-            </section>
         </main>
     </div>
 

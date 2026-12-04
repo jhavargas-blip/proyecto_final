@@ -4,7 +4,7 @@ Aplicación frontend desarrollada con HTML5, CSS3 y JavaScript Vanilla (ES6+) pa
 
 ## Características
 
-- **SPA (Single Page Application)** con routing basado en hash
+- **Páginas HTML independientes** para cada operación, con navegación compartida
 - **Autenticación** con tokens simples (login/logout/validación)
 - **Interfaz responsive** (mobile-first)
 - **Dashboard** con estadísticas en tiempo real y gráficos
@@ -122,12 +122,17 @@ El frontend maneja automáticamente:
 frontend/
 ├── index.html          # Inicio de sesión
 ├── dashboard.html      # Panel principal
+├── mesas.html          # Gestión de mesas
+├── reservas.html       # Gestión de reservas
+├── pedidos.html        # Gestión de pedidos
+├── productos.html      # Gestión de productos
+├── categorias.html     # Gestión de categorías
 ├── css/
 │   ├── index.css       # Estilos de inicio de sesión
 │   └── dashboard.css   # Estilos del panel
 ├── js/
 │   ├── api.js          # Cliente API centralizado
-│   ├── app.js          # Inicialización y lógica de la SPA
+│   ├── app.js          # Inicialización y navegación entre páginas
 │   ├── auth.js         # Autenticación
 │   ├── categorias.js
 │   ├── mesas.js
