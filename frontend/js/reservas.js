@@ -1,5 +1,5 @@
 // ============================================
-// RESERVAS MODULE - CRUD + Búsqueda + Cancelar
+// MODULO PARA ADMINISTRAR LAS RESERVAS
 // ============================================
 
 class ReservasModule {

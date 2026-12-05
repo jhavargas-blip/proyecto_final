@@ -8,14 +8,20 @@ use Illuminate\Support\Str;
 
 class AuthController
 {
+    // Esta funcion recibe el usuario o correo y devuelve el inicio de sesion.
     public function login(string $identifier, string $password): array
     {
-        $user = User::where(function ($query) use ($identifier) {
-                $query->where('usuario', $identifier)
-                      ->orWhere('correo', $identifier);
-            })
+        // Primero buscamos usando el nombre de usuario.
+        $user = User::where('usuario', $identifier)
             ->where('estado', 'activo')
             ->first();
+
+        // Si no aparece, intentamos con el correo electronico.
+        if (!$user) {
+            $user = User::where('correo', $identifier)
+                ->where('estado', 'activo')
+                ->first();
+        }
 
         if (!$user || $user->contrasena !== $password) {
             throw new Exception('Credenciales inválidas');

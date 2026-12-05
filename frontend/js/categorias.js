@@ -1,5 +1,5 @@
 // ============================================
-// CATEGORIAS MODULE - CRUD
+// MODULO PARA ADMINISTRAR LAS CATEGORIAS
 // ============================================
 
 class CategoriasModule {

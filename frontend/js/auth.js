@@ -1,5 +1,6 @@
 // ============================================
-// AUTH MODULE - Login, logout, session management
+// MODULO DE INICIO DE SESION
+// Guarda temporalmente al usuario y controla el token.
 // ============================================
 
 class AuthModule {

@@ -1,5 +1,5 @@
 // ============================================
-// PRODUCTOS MODULE - CRUD + Búsqueda
+// MODULO PARA ADMINISTRAR LOS PRODUCTOS
 // ============================================
 
 class ProductosModule {

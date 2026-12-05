@@ -1,5 +1,5 @@
 // ============================================
-// PEDIDOS MODULE - CRUD + Gestión Productos + Estados
+// MODULO PARA ADMINISTRAR LOS PEDIDOS
 // ============================================
 
 class PedidosModule {

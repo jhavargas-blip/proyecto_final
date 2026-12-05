@@ -1,5 +1,6 @@
 // ============================================
-// UI UTILITIES - Toast, Modal, Tables, Formatting
+// FUNCIONES QUE AYUDAN A DIBUJAR LA PAGINA
+// Incluye mensajes, ventanas emergentes y tablas.
 // ============================================
 
 class UI {

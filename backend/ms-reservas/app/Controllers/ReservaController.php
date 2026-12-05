@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Collection;
 
 class ReservaController
 {
+    // Devuelve las reservas en orden de fecha y hora.
     public function getAll(): Collection
     {
         return Reserva::with('mesa')->orderBy('fecha')->orderBy('hora')->get();
@@ -38,6 +39,7 @@ class ReservaController
 
     public function create(array $data): Reserva
     {
+        // Comprobamos los datos antes de consultar las mesas.
         $this->validateReservaData($data);
         
         $mesa = Mesa::findOrFail($data['mesa_id']);

@@ -1,5 +1,6 @@
 // ============================================
-// APP - Inicialización y navegación entre páginas
+// ARCHIVO PRINCIPAL DE LA PAGINA
+// Este archivo detecta en que pagina estamos y inicia el codigo necesario.
 // ============================================
 
 class App {
@@ -10,7 +11,7 @@ class App {
     }
 
     init() {
-        // Detectar en qué página estamos
+        // Primero averiguamos en que pagina esta abierto el navegador.
         const isLoginPage = window.location.pathname.includes('index.html') || window.location.pathname.endsWith('/');
         const page = window.location.pathname.split('/').pop().replace(/\.html$/, '');
         const managementPages = ['dashboard', 'mesas', 'reservas', 'categorias', 'productos', 'pedidos'];

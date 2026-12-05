@@ -1,5 +1,5 @@
 // ============================================
-// MESAS MODULE - CRUD + Estado
+// MODULO PARA ADMINISTRAR LAS MESAS
 // ============================================
 
 class MesasModule {

@@ -1,5 +1,5 @@
 // ============================================
-// DASHBOARD STATS
+// NUMEROS QUE SE MUESTRAN EN EL PANEL PRINCIPAL
 // ============================================
 
 class DashboardStats {

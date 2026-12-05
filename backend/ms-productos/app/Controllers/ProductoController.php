@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Collection;
 
 class ProductoController
 {
+    // Devuelve todos los productos para mostrarlos en la tabla.
     public function getAll(): Collection
     {
         return Producto::with('categoria')->orderBy('nombre')->get();
@@ -41,8 +42,10 @@ class ProductoController
 
     public function create(array $data): Producto
     {
+        // Primero revisamos que la informacion obligatoria este completa.
         $this->validateProductoData($data);
 
+        // Los nombres de los productos no se pueden repetir.
         if (Producto::where('nombre', $data['nombre'])->exists()) {
             throw new Exception("El producto {$data['nombre']} ya existe");
         }

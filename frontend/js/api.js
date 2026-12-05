@@ -1,5 +1,6 @@
 // ============================================
-// API CLIENT - Centralized fetch wrapper
+// CLIENTE PARA LAS PETICIONES A LOS SERVICIOS
+// Autor: trabajo practico estudiantil
 // ============================================
 
 const API_BASE = {
@@ -11,8 +12,9 @@ const API_BASE = {
 
 class ApiClient {
     constructor() {
+        // Al iniciar, recuperamos la informacion que se guardo al iniciar sesion.
         this.token = localStorage.getItem('auth_token');
-        this.defaultTimeout = 10000; // 10s
+        this.defaultTimeout = 10000;
     }
 
     setToken(token) {
@@ -42,9 +44,12 @@ class ApiClient {
 
         const config = {
             headers: this.getHeaders(),
-            signal: controller.signal,
-            ...options
+            signal: controller.signal
         };
+
+        // Agregamos las opciones solamente una por una para mantener el codigo sencillo.
+        if (options.method) config.method = options.method;
+        if (options.body) config.body = options.body;
 
         if (config.body && typeof config.body === 'object' && !(config.body instanceof FormData)) {
             config.body = JSON.stringify(config.body);

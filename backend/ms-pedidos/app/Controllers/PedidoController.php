@@ -11,6 +11,7 @@ use Illuminate\Database\Capsule\Manager as Capsule;
 
 class PedidoController
 {
+    // Consulta los pedidos y carga los productos asociados.
     public function getAll(): Collection
     {
         return Pedido::with(['detalles' => function ($q) {
@@ -44,6 +45,7 @@ class PedidoController
 
     public function create(array $data): Pedido
     {
+        // Comprobamos primero que el pedido tenga mesa y productos.
         $this->validatePedidoData($data);
 
         return Capsule::transaction(function () use ($data) {
